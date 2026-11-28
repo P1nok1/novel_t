@@ -1,0 +1,4 @@
+# mencegah file besar / penting ke upload
+node_modules/
+.env
+package-lock.json

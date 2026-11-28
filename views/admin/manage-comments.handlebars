@@ -1,0 +1,58 @@
+<main class="admin-content moderation-content">
+    <header class="admin-heading"><span class="admin-eyebrow">COMMUNITY SAFETY</span><h1>Comment moderation</h1><p>Apply the same rules to everyone. Remove spam, scams, harassment, threats, hate speech, illegal content, personal attacks, offensive language, misleading information, or repetitive promotion. Disagreement and criticism alone are not grounds for removal.</p></header>
+
+    <section class="admin-card moderation-section" id="reports">
+        <div class="admin-card-heading"><div><h2>Reported comments</h2><p>{{reports.length}} pending reports</p></div></div>
+        <div class="moderation-list">
+            {{#each reports}}
+            <article class="moderation-item">
+                <div class="moderation-meta"><strong>{{this.comment_author}}</strong><span>on {{this.novel_title}}</span><time>{{this.created_at}}</time></div>
+                <blockquote class="moderation-quote">{{this.content}}</blockquote>
+                <p><strong>Reported by {{this.reporter_name}}:</strong> {{this.reason}}</p>
+                {{#if this.details}}<p class="moderation-detail">{{this.details}}</p>{{/if}}
+                <form class="moderation-review-form" method="post" action="/admin/comments/reports/{{this.id}}/review">
+                    <label>Review outcome<select name="resolution" required><option value="">Choose an outcome</option><option value="action_taken">Violation: remove comment</option><option value="no_violation">No violation: keep comment</option></select></label>
+                    <label>Review reason<textarea name="reason" maxlength="1000" rows="2" placeholder="Explain the decision" required></textarea></label>
+                    <button class="admin-primary" type="submit">Record review</button>
+                </form>
+            </article>
+            {{else}}<p class="empty-state">There are no pending reports.</p>{{/each}}
+        </div>
+    </section>
+
+    <section class="admin-card moderation-section">
+        <div class="admin-card-heading"><div><h2>All comments</h2><p>Search by comment, author, or novel.</p></div></div>
+        <form class="moderation-filters" method="get" action="/admin/comments">
+            <input type="search" name="q" value="{{q}}" placeholder="Search comments, users, novels">
+            <select name="status" aria-label="Filter comments">
+                <option value="reported" {{#if (eq status "reported")}}selected{{/if}}>Pending reports</option>
+                <option value="active" {{#if (eq status "active")}}selected{{/if}}>Active</option>
+                <option value="removed" {{#if (eq status "removed")}}selected{{/if}}>Removed</option>
+                <option value="all" {{#if (eq status "all")}}selected{{/if}}>All</option>
+            </select>
+            <button class="admin-primary" type="submit">Search</button>
+        </form>
+        <div class="moderation-list">
+            {{#each comments}}
+            <article class="moderation-item {{#if this.is_removed}}is-removed{{/if}}">
+                <div class="moderation-meta"><strong>{{this.username}}</strong><span>on {{this.novel_title}}</span><time>{{this.created_at}}</time>{{#if this.pending_reports}}<span class="status-pill status-off">{{this.pending_reports}} pending report(s)</span>{{/if}}{{#if this.is_removed}}<span class="status-pill status-draft">Removed</span>{{/if}}</div>
+                <blockquote class="moderation-quote">{{this.content}}</blockquote>
+                {{#if this.is_removed}}<p class="moderation-detail"><strong>Removal reason:</strong> {{this.removal_reason}}</p>
+                <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/restore" onsubmit="return confirm('Restore this comment to the public discussion?')"><label>Reason for restoring<input name="reason" maxlength="1000" required></label><button class="small-action" type="submit">Restore comment</button></form>
+                <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/permanent-delete" onsubmit="return confirm('Permanently delete this removed comment? Its text will only remain in the moderation audit snapshot.')"><label>Reason for permanent deletion<input name="reason" maxlength="1000" required></label><button class="small-action moderation-remove" type="submit">Delete permanently</button></form>
+                {{else}}
+                <details class="moderation-edit"><summary>Edit comment</summary><form class="editor-form" method="post" action="/admin/comments/{{this.id}}/edit"><label>Comment<textarea name="content" maxlength="5000" rows="4" required>{{this.content}}</textarea></label><label>Reason for edit<input name="reason" maxlength="1000" placeholder="What inappropriate content did you correct?" required></label><button class="small-action" type="submit">Save corrected comment</button></form></details>
+                <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/remove" onsubmit="return confirm('Remove this comment from public view? The action and reason will be recorded in moderation history.')"><label>Removal reason<input name="reason" maxlength="500" placeholder="Select a clear guideline reason" required></label><button class="small-action moderation-remove" type="submit">Remove comment</button></form>
+                {{/if}}
+            </article>
+            {{else}}<p class="empty-state">No comments match this filter.</p>{{/each}}
+        </div>
+    </section>
+
+    <section class="admin-card moderation-section">
+        <div class="admin-card-heading"><div><h2>Moderation history</h2><p>Most recent 50 actions</p></div></div>
+        <div class="table-scroll"><table class="admin-table"><thead><tr><th>Date</th><th>Admin</th><th>Comment</th><th>Action</th><th>Reason</th></tr></thead><tbody>
+            {{#each history}}<tr><td>{{this.created_at}}</td><td>{{this.admin_name}}</td><td>#{{this.comment_id}}</td><td>{{this.action}}</td><td>{{this.reason}}{{#if this.content_snapshot}}<details><summary>Original text</summary>{{this.content_snapshot}}</details>{{/if}}</td></tr>{{else}}<tr><td colspan="5">No moderation actions have been recorded.</td></tr>{{/each}}
+        </tbody></table></div>
+    </section>
+</main>

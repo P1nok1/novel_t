@@ -1,0 +1,19 @@
+﻿<aside class="sidebar-nav" aria-label="Admin navigation">
+    <span class="sidebar-label">NOVEL WORKSPACE</span>
+    <a href="/admin"><span class="sidebar-icon">H</span><span>Dashboard</span></a>
+    <a href="/admin/users/manage"><span class="sidebar-icon">U</span><span>Manage users</span></a>
+    <a href="/admin/comments" class="{{#if isCommentPage}}sidebar-active{{/if}}"><span class="sidebar-icon">C</span><span>Comments</span></a>
+    <a href="/admin/novel/manage" class="{{#if isNovelPage}}sidebar-active{{/if}}"><span class="sidebar-icon">N</span><span>My Novel</span></a>
+    {{#if isNovelPage}}
+    <div class="sidebar-novel-list" aria-label="Select a novel to edit">
+        <a class="sidebar-novel-link sidebar-new-novel {{#unless editingNovel}}is-selected{{/unless}}" href="/admin/novel/manage"><span class="sidebar-novel-dot"></span><span>+ Write a new novel</span></a>
+        {{#each novels}}
+        <a class="sidebar-novel-link {{#if (eq this.id ../editingNovel.id)}}is-selected{{/if}}" href="/admin/novel/{{this.id}}/edit" aria-label="Select {{this.title}} to edit">
+            <span class="sidebar-novel-dot"></span><span class="sidebar-novel-title">{{this.title}}<small>{{this.status}}</small></span>
+        </a>
+        {{else}}<span class="sidebar-novel-empty">No novels yet</span>{{/each}}
+    </div>
+    {{/if}}
+    <a href="/" class="sidebar-home"><span class="sidebar-icon">&#8599;</span><span>View website</span></a>
+</aside>
+

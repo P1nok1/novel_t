@@ -1,0 +1,88 @@
+﻿<div class="novel-landing">
+    <section class="novel-story" aria-labelledby="index-title">
+        <div class="story-content">
+            <a class="story-brand" href="/">Novel Workspace</a>
+            <span class="story-kicker">A home for stories</span>
+            <h1 id="index-title">Every story begins with <em>one page.</em></h1>
+            <p class="story-copy">Temukan cerita baru, ikuti perjalanan para tokoh, dan simpan novel favoritmu dalam satu ruang baca.</p>
+            <div class="book-art" aria-hidden="true">
+                <div class="book-glow"></div>
+                <div class="book-cover">
+                    <span class="cover-line"></span>
+                    <span class="cover-title">THE<br>STORY<br>GOES ON</span>
+                    <span class="cover-mark">✦</span>
+                </div>
+                <span class="floating-star star-one">✦</span>
+                <span class="floating-star star-two">✧</span>
+                <span class="floating-star star-three">✦</span>
+            </div>
+            <p class="story-caption">READ · IMAGINE · REMEMBER</p>
+        </div>
+        <div class="story-footer"><span>Novel Blog Project</span><span>Made for readers & dreamers</span></div>
+    </section>
+
+    <aside class="auth-side" aria-label="Account access">
+        <div class="auth-topline"><span>YOUR NEXT CHAPTER</span><span class="auth-dot"></span></div>
+        <div class="auth-content">
+            <span class="auth-kicker">WELCOME TO THE LIBRARY</span>
+            <h2>Stories are better<br>when shared.</h2>
+            <p>Masuk ke akunmu untuk melanjutkan membaca, atau bergabung dan temukan cerita favorit berikutnya.</p>
+            <div class="auth-actions">
+                <a class="auth-button primary" href="/login">Login <span aria-hidden="true">→</span></a>
+                <a class="auth-button secondary" href="/register">Create an account</a>
+            </div>
+            <div class="auth-divider"><span>YOUR SPACE FOR STORIES</span></div>
+        </div>
+        <div class="auth-bottom">A quiet place to get lost in a good book.</div>
+    </aside>
+</div>
+
+<style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #f7f3ee; color: #28251f; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body:has(.novel-landing) { min-height: 100vh; }
+    body:has(.novel-landing) > nav { display: none; }
+    .novel-landing { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); }
+    .novel-story { min-height: 100vh; padding: 42px clamp(32px, 7vw, 110px) 28px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; position: relative; background: #24352e; color: #f7f3e9; }
+    .novel-story::before { content: ""; position: absolute; width: 520px; height: 520px; border: 1px solid rgba(226, 195, 139, .14); border-radius: 50%; left: -220px; top: 18%; }
+    .novel-story::after { content: ""; position: absolute; width: 380px; height: 380px; border: 1px solid rgba(226, 195, 139, .12); border-radius: 50%; left: -150px; top: 25%; }
+    .story-content { position: relative; z-index: 1; max-width: 620px; margin: auto 0; padding: 34px 0; }
+    .story-brand { display: inline-block; color: #f0d9ad; font-family: Georgia, serif; font-size: 20px; letter-spacing: .02em; text-decoration: none; margin-bottom: 65px; }
+    .story-kicker, .auth-kicker { display: block; font-size: 10px; font-weight: 700; letter-spacing: .22em; }
+    .story-kicker { color: #d7b77e; margin-bottom: 18px; }
+    .story-content h1 { max-width: 590px; font: 400 clamp(42px, 5.7vw, 76px)/1.04 Georgia, "Times New Roman", serif; letter-spacing: -.045em; margin: 0; }
+    .story-content h1 em { color: #dfbd82; font-weight: 400; }
+    .story-copy { color: rgba(247, 243, 233, .72); max-width: 440px; font-size: 15px; line-height: 1.8; margin: 22px 0 0; }
+    .book-art { height: 230px; max-width: 470px; position: relative; margin: 15px auto 0; display: flex; justify-content: center; align-items: center; }
+    .book-glow { position: absolute; width: 240px; height: 150px; border-radius: 50%; background: #d3a75e; filter: blur(70px); opacity: .2; }
+    .book-cover { z-index: 1; height: 185px; width: 132px; box-sizing: border-box; padding: 25px 19px; background: linear-gradient(140deg, #d7b77e, #a67c45); color: #26362e; box-shadow: 13px 15px 28px #111c18aa, inset 5px 0 8px #f4dca044; transform: rotate(-8deg); position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+    .cover-line { width: 26px; height: 2px; background: #536047; }
+    .cover-title { font: 700 17px/1.02 Georgia, serif; letter-spacing: .11em; }
+    .cover-mark { font-size: 20px; align-self: flex-end; }
+    .floating-star { color: #e5c790; position: absolute; }
+    .star-one { left: 24%; top: 30%; font-size: 20px; }
+    .star-two { right: 24%; top: 18%; font-size: 30px; }
+    .star-three { right: 27%; bottom: 14%; font-size: 13px; }
+    .story-caption { text-align: center; font-size: 9px; letter-spacing: .24em; color: #d7b77e; margin: 0; }
+    .story-footer { display: flex; justify-content: space-between; gap: 16px; color: rgba(247,243,233,.5); font-size: 10px; letter-spacing: .06em; }
+    .auth-side { min-height: 100vh; box-sizing: border-box; padding: 42px clamp(28px, 6vw, 82px) 28px; display: flex; flex-direction: column; justify-content: space-between; background: #f7f3ee; }
+    .auth-topline { display: flex; align-items: center; gap: 12px; color: #8a806f; font-size: 9px; font-weight: 700; letter-spacing: .2em; }
+    .auth-dot { width: 6px; height: 6px; background: #b28a52; border-radius: 50%; }
+    .auth-content { width: 100%; max-width: 410px; margin: auto; padding: 45px 0; }
+    .auth-kicker { color: #a37c48; margin-bottom: 18px; }
+    .auth-content h2 { font: 400 clamp(36px, 4vw, 52px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em; margin: 0; color: #292820; }
+    .auth-content > p { color: #777165; font-size: 14px; line-height: 1.8; margin: 20px 0 32px; }
+    .auth-actions { display: grid; gap: 12px; }
+    .auth-button { height: 54px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 650; transition: transform .2s, background .2s; }
+    .auth-button:hover { transform: translateY(-2px); }
+    .auth-button.primary { color: #fffaf0; background: #293a31; }
+    .auth-button.primary:hover { background: #354b3e; }
+    .auth-button.primary span { font-size: 20px; font-weight: 400; }
+    .auth-button.secondary { justify-content: center; color: #394237; border: 1px solid #cfc7b9; background: transparent; }
+    .auth-button.secondary:hover { background: #eee8dd; }
+    .auth-divider { display: flex; align-items: center; gap: 14px; margin-top: 42px; color: #a49a89; font-size: 8px; letter-spacing: .2em; white-space: nowrap; }
+    .auth-divider::before, .auth-divider::after { content: ""; height: 1px; width: 100%; background: #ded8cd; }
+    .auth-bottom { color: #9d9589; font: italic 13px Georgia, serif; }
+    @media (max-width: 760px) { .novel-landing { display: block; } .novel-story { min-height: 640px; padding: 28px 28px 22px; } .story-brand { margin-bottom: 48px; } .story-content { padding: 18px 0; } .story-content h1 { font-size: clamp(43px, 11vw, 64px); } .book-art { height: 190px; } .book-cover { transform: rotate(-7deg) scale(.86); } .auth-side { min-height: 560px; padding: 28px; } .auth-content { max-width: 500px; padding: 65px 0; } }
+    @media (max-width: 420px) { .novel-story { min-height: 600px; } .story-footer { font-size: 9px; } }
+</style>

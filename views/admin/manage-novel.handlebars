@@ -1,0 +1,106 @@
+<main class="admin-content novel-workspace-content">
+    <section class="admin-heading"><span class="admin-eyebrow">WRITE & PUBLISH</span><h1>My Novel</h1><p>Pilih novel dari sidebar Novel Workspace untuk mengedit, atau mulai tulisan baru.</p></section>
+    <section class="admin-card novel-editor novel-editor-page">
+        <div class="admin-card-heading"><div><h2>{{#if editingNovel}}Edit novel: {{editingNovel.title}}{{else}}Tulis novel baru{{/if}}</h2><p>Gunakan toolbar seperti pengolah kata. Format akan ikut tampil saat novel dibaca.</p></div></div>
+        <form method="post" action="{{#if editingNovel}}/admin/novel/{{editingNovel.id}}/edit{{else}}/admin/novel/manage{{/if}}" class="editor-form" id="novel-editor-form">
+            <label>Judul novel<input name="title" maxlength="255" placeholder="Judul cerita" value="{{editingNovel.title}}" required></label>
+            <label>Sinopsis<textarea name="synopsis" rows="3" placeholder="Ringkasan singkat cerita">{{editingNovel.synopsis}}</textarea></label>
+            <label>URL gambar sampul <span class="optional">(opsional)</span><input type="url" name="image_url" placeholder="https://..." value="{{editingNovel.image_url}}"></label>
+            <div class="editor-field" id="editor-field">
+                <div class="editor-label-row"><label for="novel-editor">Isi novel</label><button type="button" class="editor-fullscreen-toggle" id="editor-fullscreen-toggle" aria-pressed="false">Full screen</button></div>
+                <div class="word-toolbar" role="toolbar" aria-label="Format tulisan">
+                    <button type="button" data-command="bold" title="Bold"><strong>B</strong></button><button type="button" data-command="italic" title="Italic"><em>I</em></button><button type="button" data-command="underline" title="Underline"><u>U</u></button><button type="button" data-command="strikeThrough" title="Strikethrough"><s>S</s></button><span class="toolbar-separator"></span>
+                    <button type="button" data-command="formatBlock" data-value="h2" title="Heading">H2</button><button type="button" data-command="formatBlock" data-value="blockquote" title="Quote">Quote</button><button type="button" data-command="insertUnorderedList" title="Bullet list">List</button><button type="button" data-command="insertOrderedList" title="Numbered list">1.2.</button><span class="toolbar-separator"></span>
+                    <button type="button" data-command="undo" title="Undo">Undo</button><button type="button" data-command="redo" title="Redo">Redo</button><button type="button" data-command="removeFormat" title="Clear formatting">Clear</button>
+                </div>
+                <div id="novel-editor" class="word-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Mulai tulis novel di sini...">{{#if editingNovel}}{{{novelMarkdown editingNovel.content}}}{{/if}}</div>
+                <textarea name="content" id="novel-content" class="editor-content-source" tabindex="-1" aria-hidden="true"></textarea>
+            </div>
+            <p class="editor-status-hint">Pilih <strong>Simpan draft</strong> atau <strong>Publish novel</strong> di bagian bawah.</p>
+            <div class="editor-submit-row"><a class="editor-cancel" href="/admin/novel/manage">Batal</a><button class="admin-secondary" type="submit" name="status" value="draft">Simpan draft</button><button class="admin-primary" type="submit" name="status" value="published">{{#if editingNovel}}Simpan & publish{{else}}Publish novel{{/if}} <span>&rarr;</span></button></div>
+        </form>
+    </section>
+</main>
+<script>
+(() => {
+    const editor = document.getElementById('novel-editor');
+    const source = document.getElementById('novel-content');
+    const form = document.getElementById('novel-editor-form');
+    const editorField = document.getElementById('editor-field');
+    const fullscreenToggle = document.getElementById('editor-fullscreen-toggle');
+    if (!editor || !source || !form) return;
+    const toolbarButtons = Array.from(document.querySelectorAll('.word-toolbar button[data-command]'));
+    const updateToolbarState = () => {
+        const selection = window.getSelection();
+        const anchor = selection && selection.anchorNode;
+        if (anchor && !editor.contains(anchor) && anchor !== editor) return;
+        toolbarButtons.forEach((button) => {
+            const command = button.dataset.command;
+            let active = false;
+            try {
+                if (command === 'formatBlock') {
+                    const currentBlock = document.queryCommandValue('formatBlock').replace(/[<>]/g, '').toLowerCase();
+                    active = currentBlock === (button.dataset.value || '').toLowerCase();
+                } else if (!['undo', 'redo', 'removeFormat'].includes(command)) {
+                    active = document.queryCommandState(command);
+                }
+            } catch (_) { active = false; }
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    };
+    toolbarButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('mousedown', (event) => event.preventDefault());
+        button.addEventListener('click', () => {
+            editor.focus();
+            const command = button.dataset.command;
+            if (command === 'formatBlock' && button.classList.contains('is-active')) {
+                document.execCommand('formatBlock', false, 'p');
+            } else {
+                document.execCommand(command, false, button.dataset.value || null);
+            }
+            updateToolbarState();
+        });
+    });
+    document.addEventListener('selectionchange', updateToolbarState);
+    editor.addEventListener('keyup', updateToolbarState);
+    editor.addEventListener('mouseup', updateToolbarState);
+    editor.addEventListener('input', updateToolbarState);
+    const setFullscreen = (enabled) => {
+        editorField.classList.toggle('is-fullscreen', enabled);
+        document.body.classList.toggle('novel-editor-fullscreen', enabled);
+        fullscreenToggle.setAttribute('aria-pressed', String(enabled));
+        fullscreenToggle.textContent = enabled ? 'Exit full screen' : 'Full screen';
+        if (enabled) editor.focus();
+    };
+    fullscreenToggle.addEventListener('click', () => setFullscreen(!editorField.classList.contains('is-fullscreen')));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && editorField.classList.contains('is-fullscreen')) setFullscreen(false);
+    });
+    const toMarkdown = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) return node.nodeValue.replace(/\u00a0/g, ' ');
+        if (node.nodeType !== Node.ELEMENT_NODE) return '';
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'script' || tag === 'style') return '';
+        if (tag === 'br') return '\n';
+        const children = Array.from(node.childNodes).map(toMarkdown).join('');
+        if (tag === 'strong' || tag === 'b') return '**' + children + '**';
+        if (tag === 'em' || tag === 'i') return '*' + children + '*';
+        if (tag === 'u') return '__' + children + '__';
+        if (tag === 's' || tag === 'strike' || tag === 'del') return '~~' + children + '~~';
+        if (tag === 'h1') return '# ' + children.trim() + '\n\n';
+        if (tag === 'h2') return '## ' + children.trim() + '\n\n';
+        if (tag === 'h3') return '### ' + children.trim() + '\n\n';
+        if (tag === 'blockquote') return children.trim().split('\n').map((line) => '> ' + line).join('\n') + '\n\n';
+        if (tag === 'li') return children.trim();
+        if (tag === 'ul' || tag === 'ol') return Array.from(node.children).map((item, index) => (tag === 'ul' ? '- ' : (index + 1) + '. ') + toMarkdown(item).trim()).join('\n') + '\n\n';
+        if (tag === 'p' || tag === 'div') return children.trim() ? children.trim() + '\n\n' : '';
+        return children;
+    };
+    form.addEventListener('submit', (event) => {
+        source.value = Array.from(editor.childNodes).map(toMarkdown).join('').trim();
+        if (!source.value) { event.preventDefault(); editor.focus(); alert('Isi novel belum ditulis.'); }
+    });
+})();
+</script>

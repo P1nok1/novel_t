@@ -1,0 +1,10 @@
+1.admin home samain kayak lesson18session
+2. buat navigasi khusus punya role masing2
+3. admin -> manage-novel.handlebars, manage-user.handlebars
+
+
+admin punya kerja
+// TODO : buat app.post untuk simpan novel
+// TODO : buat app.post untuk delete novel
+// TODO : buat app.post update delete novel
+// TODO : buat app.post update delete user

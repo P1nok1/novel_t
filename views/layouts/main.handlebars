@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <nav class="navbar aqua-navbar" aria-label="Main navigation">
+        <a href="/" class="brand"><span class="brand-drop" aria-hidden="true">&#9679;</span> Novel Workspace</a>
+        
+        <div class="nav-links">
+            {{#if user}}
+                <!-- ONLY visible when logged in -->
+                <a href="/home">Home</a>
+                {{#if (eq user.role "admin")}}
+                    <a href="/admin">Admin Dashboard</a>
+                {{else}}
+                    <a href="/user/novel">My Novels</a>
+                {{/if}}
+                <span>Hi, {{user.username}}!</span>
+                <a href="/logout">Logout</a>
+            {{else}}
+                <!-- Visible to guests (not logged in) -->
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+            {{/if}}
+        </div>
+    </nav>
+{{#if nav}}
+    {{> (lookup . "nav")}}
+{{/if}}
+    {{{body}}}
+
+    <script>
+        document.addEventListener('pointerdown', function (event) {
+            if (event.button !== 0 || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+            const splash = document.createElement('span');
+            splash.className = 'water-splash';
+            splash.style.left = event.clientX + 'px';
+            splash.style.top = event.clientY + 'px';
+
+            const ring = document.createElement('span');
+            ring.className = 'water-splash-ring';
+            splash.appendChild(ring);
+
+            for (let i = 0; i < 6; i++) {
+                const drop = document.createElement('span');
+                const angle = (Math.PI * 2 * i / 6) + (Math.random() - .5) * .45;
+                const distance = 22 + Math.random() * 24;
+                const dropX = Math.cos(angle) * distance;
+                const dropY = Math.sin(angle) * distance;
+                drop.className = 'water-splash-drop';
+                drop.style.setProperty('--drop-x', dropX + 'px');
+                drop.style.setProperty('--drop-y', dropY + 'px');
+                drop.style.setProperty('--drop-x-far', dropX * 1.25 + 'px');
+                drop.style.setProperty('--drop-y-far', (dropY * 1.25 + 6) + 'px');
+                drop.style.setProperty('--drop-size', (5 + Math.random() * 5) + 'px');
+                splash.appendChild(drop);
+            }
+
+            document.body.appendChild(splash);
+            window.setTimeout(function () { splash.remove(); }, 750);
+        });
+    </script>
+
+</body>
+
+</html>
