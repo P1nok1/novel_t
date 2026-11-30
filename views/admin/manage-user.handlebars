@@ -1,15 +1,15 @@
 <main class="admin-content">
-    <section class="admin-heading"><span class="admin-eyebrow">ACCESS & READER INSIGHTS</span><h1>Manage users</h1><p>Atur akses pembaca, perbarui profil, dan lihat aktivitas serta bookmark mereka.</p></section>
+    <section class="admin-heading"><span class="admin-eyebrow">ACCESS & READER INSIGHTS</span><h1>Manage users</h1><p>Manage reader access, update profiles, and view their activity and bookmarks.</p></section>
     <section class="admin-card">
-        <div class="admin-card-heading"><div><h2>Daftar pembaca</h2><p>{{users.length}} akun terdaftar</p></div></div>
-        <div class="table-scroll"><table class="admin-table"><thead><tr><th>ID / Pembaca</th><th>Terdaftar</th><th>Akses</th><th>Bookmark</th><th>Sesi baca</th><th>Terakhir aktif</th><th>Kelola</th></tr></thead><tbody>
+        <div class="admin-card-heading"><div><h2>Reader list</h2><p>{{users.length}} registered accounts</p></div></div>
+        <div class="table-scroll"><table class="admin-table"><thead><tr><th>ID / Reader</th><th>Registered</th><th>Access</th><th>Bookmarks</th><th>Reading sessions</th><th>Last active</th><th>Actions</th></tr></thead><tbody>
         {{#each users}}
         <tr><td><strong>#{{this.id}} &middot; {{this.username}}</strong><small>{{this.email}}</small></td><td>{{this.created_at}}</td>
-        <td>{{#if this.is_active}}<span class="status-pill status-on">Aktif</span>{{else}}<span class="status-pill status-off">Nonaktif</span>{{/if}}</td>
+        <td>{{#if this.is_active}}<span class="status-pill status-on">Active</span>{{else}}<span class="status-pill status-off">Inactive</span>{{/if}}</td>
         <td>{{this.bookmark_count}}</td><td>{{this.reading_count}}</td><td>{{this.last_active}}</td>
-        <td class="user-actions"><a class="text-action" href="/admin/users/{{this.id}}/edit">Edit user</a><a class="text-action" href="/admin/users/{{this.id}}/activity">Aktivitas & bookmark</a>
-        <form method="post" action="/admin/users/{{this.id}}/access"><input type="hidden" name="active" value="{{#if this.is_active}}0{{else}}1{{/if}}"><button class="small-action" type="submit">{{#if this.is_active}}Nonaktifkan{{else}}Aktifkan{{/if}}</button></form></td></tr>
-        {{else}}<tr><td colspan="7" class="empty-state">Belum ada akun pembaca.</td></tr>{{/each}}
+        <td class="user-actions"><a class="text-action" href="/admin/users/{{this.id}}/edit">Edit user</a><a class="text-action" href="/admin/users/{{this.id}}/activity">Activity & bookmarks</a>
+        <form method="post" action="/admin/users/{{this.id}}/access"><input type="hidden" name="active" value="{{#if this.is_active}}0{{else}}1{{/if}}"><button class="small-action" type="submit">{{#if this.is_active}}Deactivate{{else}}Activate{{/if}}</button></form></td></tr>
+        {{else}}<tr><td colspan="7" class="empty-state">No reader accounts yet.</td></tr>{{/each}}
         </tbody></table></div>
     </section>
 </main>

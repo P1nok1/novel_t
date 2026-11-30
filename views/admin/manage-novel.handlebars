@@ -1,24 +1,78 @@
 <main class="admin-content novel-workspace-content">
-    <section class="admin-heading"><span class="admin-eyebrow">WRITE & PUBLISH</span><h1>My Novel</h1><p>Pilih novel dari sidebar Novel Workspace untuk mengedit, atau mulai tulisan baru.</p></section>
+    <section class="admin-heading"><span class="admin-eyebrow">WRITE & PUBLISH</span><h1>My Novel</h1><p>Select a novel from the sidebar to edit, or start writing a new story.</p></section>
     <section class="admin-card novel-editor novel-editor-page">
-        <div class="admin-card-heading"><div><h2>{{#if editingNovel}}Edit novel: {{editingNovel.title}}{{else}}Tulis novel baru{{/if}}</h2><p>Gunakan toolbar seperti pengolah kata. Format akan ikut tampil saat novel dibaca.</p></div></div>
+        <div class="admin-card-heading"><div><h2>{{#if editingNovel}}Edit novel: {{editingNovel.title}} (Chapter {{editingNovel.chapter}}){{else if addingChapterTo}}Add Chapter {{addingChapterTo.chapter}}: {{addingChapterTo.title}}{{else}}Write a new novel{{/if}}</h2><p>Use the word-processor toolbar. Formatting will be preserved when readers view the story.</p></div></div>
+        {{#if storyChapters.length}}
+        <div class="novel-chapters-bar" aria-label="Chapters in this novel">
+            <div class="novel-chapters-header">
+                <label class="novel-chapters-select-wrap">
+                    <span class="novel-chapters-label">Chapters ({{storyChapters.length}})</span>
+                    <select class="novel-chapter-select" aria-label="Select chapter to edit" onchange="if (this.value) window.location.href = this.value;">
+                        {{#if addingChapterTo}}
+                        <option value="" selected>+ New Chapter {{addingChapterTo.chapter}}</option>
+                        {{/if}}
+                        {{#each storyChapters}}
+                        <option value="/admin/novel/{{this.id}}/edit" {{#if (eq this.id ../editingNovel.id)}}selected{{/if}}>Chapter {{this.chapter}}{{#if this.chapter_title}}: {{this.chapter_title}}{{/if}} ({{this.status}})</option>
+                        {{/each}}
+                    </select>
+                </label>
+                <a class="novel-chapter-add-btn {{#if addingChapterTo}}is-active{{/if}}" href="/admin/novel/{{baseNovelId}}/add-chapter">+ Add Chapter</a>
+            </div>
+        </div>
+        {{/if}}
         <form method="post" action="{{#if editingNovel}}/admin/novel/{{editingNovel.id}}/edit{{else}}/admin/novel/manage{{/if}}" class="editor-form" id="novel-editor-form">
-            <label>Judul novel<input name="title" maxlength="255" placeholder="Judul cerita" value="{{editingNovel.title}}" required></label>
-            <label>Sinopsis<textarea name="synopsis" rows="3" placeholder="Ringkasan singkat cerita">{{editingNovel.synopsis}}</textarea></label>
-            <label>URL gambar sampul <span class="optional">(opsional)</span><input type="url" name="image_url" placeholder="https://..." value="{{editingNovel.image_url}}"></label>
+            <label>Novel title<input name="title" maxlength="255" placeholder="Story title" value="{{#if editingNovel}}{{editingNovel.title}}{{else if addingChapterTo}}{{addingChapterTo.title}}{{/if}}" required></label>
+            <label>Chapter number <span class="optional">(use the same novel title &amp; sequential numbers to group chapters into one story)</span><input type="number" name="chapter" min="1" value="{{#if editingNovel}}{{editingNovel.chapter}}{{else if addingChapterTo}}{{addingChapterTo.chapter}}{{else}}1{{/if}}" required></label>
+            <label>Chapter name <span class="optional">(optional — e.g. Prologue, Into the Storm)</span><input name="chapter_title" maxlength="255" placeholder="Chapter name" value="{{#if editingNovel}}{{editingNovel.chapter_title}}{{else if addingChapterTo}}{{addingChapterTo.chapter_title}}{{/if}}"></label>
+            <label>Synopsis<textarea name="synopsis" rows="3" placeholder="Short story summary">{{#if editingNovel}}{{editingNovel.synopsis}}{{else if addingChapterTo}}{{addingChapterTo.synopsis}}{{/if}}</textarea></label>
+            <label>Cover image URL <span class="optional">(optional)</span><input type="url" name="image_url" placeholder="https://..." value="{{#if editingNovel}}{{editingNovel.image_url}}{{else if addingChapterTo}}{{addingChapterTo.image_url}}{{/if}}"></label>
             <div class="editor-field" id="editor-field">
-                <div class="editor-label-row"><label for="novel-editor">Isi novel</label><button type="button" class="editor-fullscreen-toggle" id="editor-fullscreen-toggle" aria-pressed="false">Full screen</button></div>
-                <div class="word-toolbar" role="toolbar" aria-label="Format tulisan">
+                <div class="editor-label-row"><label for="novel-editor">Novel content</label><button type="button" class="editor-fullscreen-toggle" id="editor-fullscreen-toggle" aria-pressed="false">Full screen</button></div>
+                <div class="word-toolbar" role="toolbar" aria-label="Text formatting">
                     <button type="button" data-command="bold" title="Bold"><strong>B</strong></button><button type="button" data-command="italic" title="Italic"><em>I</em></button><button type="button" data-command="underline" title="Underline"><u>U</u></button><button type="button" data-command="strikeThrough" title="Strikethrough"><s>S</s></button><span class="toolbar-separator"></span>
                     <button type="button" data-command="formatBlock" data-value="h2" title="Heading">H2</button><button type="button" data-command="formatBlock" data-value="blockquote" title="Quote">Quote</button><button type="button" data-command="insertUnorderedList" title="Bullet list">List</button><button type="button" data-command="insertOrderedList" title="Numbered list">1.2.</button><span class="toolbar-separator"></span>
                     <button type="button" data-command="undo" title="Undo">Undo</button><button type="button" data-command="redo" title="Redo">Redo</button><button type="button" data-command="removeFormat" title="Clear formatting">Clear</button>
                 </div>
-                <div id="novel-editor" class="word-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Mulai tulis novel di sini...">{{#if editingNovel}}{{{novelMarkdown editingNovel.content}}}{{/if}}</div>
+                <div id="novel-editor" class="word-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Start writing your story here...">{{#if editingNovel}}{{{novelMarkdown editingNovel.content}}}{{/if}}</div>
                 <textarea name="content" id="novel-content" class="editor-content-source" tabindex="-1" aria-hidden="true"></textarea>
             </div>
-            <p class="editor-status-hint">Pilih <strong>Simpan draft</strong> atau <strong>Publish novel</strong> di bagian bawah.</p>
-            <div class="editor-submit-row"><a class="editor-cancel" href="/admin/novel/manage">Batal</a><button class="admin-secondary" type="submit" name="status" value="draft">Simpan draft</button><button class="admin-primary" type="submit" name="status" value="published">{{#if editingNovel}}Simpan & publish{{else}}Publish novel{{/if}} <span>&rarr;</span></button></div>
+            <p class="editor-status-hint">Save your chapter below, then click <strong>Publish</strong> in the Novel List when ready.</p>
+            <div class="editor-submit-row"><a class="editor-cancel" href="/admin/novel/manage">Cancel</a>{{#if editingNovel}}<button class="admin-danger" type="submit" form="delete-novel-form">Delete novel</button>{{/if}}<button class="admin-primary" type="submit" name="status" value="draft">Save draft <span>&rarr;</span></button></div>
         </form>
+        {{#if editingNovel}}
+        <form id="delete-novel-form" method="post" action="/admin/novel/{{editingNovel.id}}/delete" onsubmit="return confirm('Permanently delete \"{{editingNovel.title}}\"?')"></form>
+        {{/if}}
+    </section>
+
+    <section class="admin-card novel-manage-list-card">
+        <div class="admin-card-heading">
+            <div>
+                <h2>Novel List</h2>
+                <p>Manage, edit, or delete saved and published novels.</p>
+            </div>
+        </div>
+        <div class="novel-manage-table">
+            {{#each novels}}
+            <div class="novel-manage-row">
+                <div class="novel-manage-info">
+                    <strong>{{this.title}}</strong>
+                    <span>Chapter {{this.chapter}}{{#if this.chapter_title}}: {{this.chapter_title}}{{/if}} &middot; <em class="status-{{#if (eq this.status 'published')}}on{{else}}draft{{/if}}">{{this.status}}</em></span>
+                </div>
+                <div class="novel-manage-actions">
+                    <form method="post" action="/admin/novel/{{this.id}}/status">
+                        <input type="hidden" name="status" value="{{#if (eq this.status 'published')}}draft{{else}}published{{/if}}">
+                        <button class="small-action {{#unless (eq this.status 'published')}}publish{{/unless}}" type="submit">{{#if (eq this.status 'published')}}Unpublish{{else}}Publish{{/if}}</button>
+                    </form>
+                    <a class="small-action" href="/admin/novel/{{this.id}}/edit">Edit</a>
+                    <form method="post" action="/admin/novel/{{this.id}}/delete" onsubmit="return confirm('Permanently delete \"{{this.title}}\"?')">
+                        <button class="small-action danger" type="submit">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {{else}}
+            <p class="empty-state">No novels yet.</p>
+            {{/each}}
+        </div>
     </section>
 </main>
 <script>
@@ -100,7 +154,7 @@
     };
     form.addEventListener('submit', (event) => {
         source.value = Array.from(editor.childNodes).map(toMarkdown).join('').trim();
-        if (!source.value) { event.preventDefault(); editor.focus(); alert('Isi novel belum ditulis.'); }
+        if (!source.value) { event.preventDefault(); editor.focus(); alert('Novel content cannot be empty.'); }
     });
 })();
 </script>

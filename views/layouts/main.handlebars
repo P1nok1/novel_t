@@ -9,20 +9,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('novel-workspace-theme');
+            if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+        })();
+    </script>
 </head>
 
 <body>
+    <div class="site-bg-wrap" aria-hidden="true">
+        <video class="site-bg-video is-light" autoplay muted loop playsinline preload="auto">
+            <source src="/images/site-bg.mp4" type="video/mp4">
+        </video>
+        <video class="site-bg-video is-dark" autoplay muted loop playsinline preload="auto">
+            <source src="/images/site-bg-night.mp4" type="video/mp4">
+        </video>
+        <div class="site-bg-overlay"></div>
+    </div>
     <nav class="navbar aqua-navbar" aria-label="Main navigation">
-        <a href="/" class="brand"><span class="brand-drop" aria-hidden="true">&#9679;</span> Novel Workspace</a>
+        <a href="/" class="brand"><span class="brand-drop" aria-hidden="true">&#9679;</span></a>
         
         <div class="nav-links">
+            <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+                <span class="theme-toggle-icon" aria-hidden="true">&#9790;</span>
+            </button>
             {{#if user}}
                 <!-- ONLY visible when logged in -->
                 <a href="/home">Home</a>
                 {{#if (eq user.role "admin")}}
                     <a href="/admin">Admin Dashboard</a>
+                    <a href="/user/novel">Latest Novels</a>
                 {{else}}
-                    <a href="/user/novel">My Novels</a>
+                    <a href="/user/novel">Novels</a>
                 {{/if}}
                 <span>Hi, {{user.username}}!</span>
                 <a href="/logout">Logout</a>
@@ -69,6 +88,51 @@
             document.body.appendChild(splash);
             window.setTimeout(function () { splash.remove(); }, 750);
         });
+    </script>
+    <script>
+        (function () {
+            const button = document.querySelector('.theme-toggle');
+            if (!button) return;
+            const updateButton = () => {
+                const dark = document.documentElement.dataset.theme === 'dark';
+                button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+                button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+                button.querySelector('.theme-toggle-icon').innerHTML = dark ? '&#9728;' : '&#9790;';
+            };
+            updateButton();
+            button.addEventListener('click', () => {
+                const dark = document.documentElement.dataset.theme !== 'dark';
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+                localStorage.setItem('novel-workspace-theme', dark ? 'dark' : 'light');
+                updateButton();
+            });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const updateScrollBg = () => {
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+                document.documentElement.style.setProperty('--bg-scroll', progress.toFixed(4));
+            };
+            updateScrollBg();
+            window.addEventListener('scroll', updateScrollBg, { passive: true });
+            window.addEventListener('resize', updateScrollBg, { passive: true });
+        })();
+        (function () {
+            const path = window.location.pathname;
+            const links = document.querySelectorAll('.sidebar-nav a[href]');
+            if (!links.length) return;
+            const hasPreset = Array.from(links).some((a) => a.classList.contains('sidebar-active'));
+            if (hasPreset) return;
+            links.forEach((a) => {
+                const href = a.getAttribute('href');
+                if (href === path || (href !== '/' && path.startsWith(href + '/'))) {
+                    a.classList.add('sidebar-active');
+                }
+            });
+        })();
     </script>
 
 </body>

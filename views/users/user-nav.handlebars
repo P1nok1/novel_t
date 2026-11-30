@@ -1,6 +1,23 @@
 <aside class="sidebar-nav user-sidebar" aria-label="Reader navigation">
-    <span class="sidebar-label">MY READING SPACE</span>
-    <a href="/user/novel"><span class="sidebar-icon">&#9825;</span><span>Latest novels</span></a>
-    <a href="/user/bookmarks"><span class="sidebar-icon">B</span><span>My bookmarks</span></a>
-    <a href="/user/activity"><span class="sidebar-icon">&#9825;</span><span>Reading activity</span></a>
+    <a href="/user/novel" data-tooltip="Latest novels" aria-label="Latest novels">
+        <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5Z"/></svg>
+        </span>
+    </a>
+    <a href="/user/bookmarks" data-tooltip="My bookmarks" aria-label="My bookmarks">
+        <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </span>
+    </a>
+    <a href="/user/notifications" data-tooltip="{{#if unreadRepliesCount}}{{unreadRepliesCount}} new replies{{else}}Notifications{{/if}}" aria-label="Notifications">
+        <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </span>
+        {{#if unreadRepliesCount}}<span class="sidebar-notif-badge">{{unreadRepliesCount}}</span>{{/if}}
+    </a>
+    <a href="/" class="sidebar-home" data-tooltip="View website" aria-label="View website">
+        <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        </span>
+    </a>
 </aside>

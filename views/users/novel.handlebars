@@ -1,47 +1,289 @@
 <main class="reader-content">
-    <a class="back-link" href="/user/novel">&larr; Back to novels</a>
-    <article class="reader-chapter">
-        <span class="admin-eyebrow">NOVEL WORKSPACE &middot; {{novel.author_name}}</span>
-        <h1>{{novel.title}}</h1>
-        <p class="reader-synopsis">{{novel.synopsis}}</p>
-        <form method="post" action="/user/novel/{{novel.id}}/bookmark"><button class="bookmark-inline" type="submit">{{#if isBookmarked}}&hearts; Remove bookmark{{else}}&#9825; Save bookmark{{/if}}</button></form>
-        <div class="chapter-content">{{{novelMarkdown novel.content}}}</div>
+    <article class="reader-chapter" id="story-reader" data-total-pages="{{pageCount}}" data-initial-page="{{initialPage}}">
+        <div class="reader-story-header">
+            <div class="reader-story-cover">
+                {{#if novel.image_url}}
+                <img src="{{novel.image_url}}" alt="Cover of {{novel.title}}">
+                {{else}}
+                <div class="reader-cover-placeholder is-compact">
+                    <span class="cover-spark">&#10022;</span>
+                    <small class="cover-brand">Enjoy the reading</small>
+                    <strong class="cover-story-title">{{novel.title}}</strong>
+                    <span class="cover-story-sub">{{novel.author_name}} &middot; {{pageCount}} pages</span>
+                </div>
+                {{/if}}
+            </div>
+            <div class="reader-story-meta">
+                <span class="admin-eyebrow">ABOUT &middot; {{novel.author_name}} &middot; {{pageCount}} PAGES</span>
+                <h1>{{novel.title}}</h1>
+                {{#if novel.synopsis}}<p class="reader-synopsis">{{novel.synopsis}}</p>{{/if}}
+                <div class="reader-story-actions" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <form id="reader-bookmark-form" method="post" action="/user/novel/{{novel.id}}/bookmark">
+                        <button id="reader-bookmark-btn" class="bookmark-inline" type="submit">{{#if isBookmarked}}&hearts; Remove bookmark{{else}}&#9825; Save bookmark{{/if}}</button>
+                    </form>
+                    <form id="reader-like-form" method="post" action="/user/novel/{{novel.id}}/like">
+                        <button id="reader-like-btn" class="bookmark-inline" type="submit">&#128077; Like (0)</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="reader-page-toolbar" aria-label="Page navigation">
+            <span class="reader-page-indicator">Page <strong id="reader-current-page">{{initialPage}}</strong> of <strong>{{pageCount}}</strong></span>
+            <label class="reader-page-select-wrap">
+                <span>Select chapter</span>
+                <select id="reader-page-select" aria-label="Select story chapter">
+                    {{#each pages}}
+                    <option value="{{this.pageNumber}}" {{#if (eq this.pageNumber ../initialPage)}}selected{{/if}}>Chapter {{this.chapter}}{{#if this.chapterTitle}} — {{this.chapterTitle}}{{/if}}</option>
+                    {{/each}}
+                </select>
+            </label>
+        </div>
+
+        <div class="reader-pages-stage">
+            {{#each pages}}
+            <section class="reader-page-panel {{#if (eq this.pageNumber ../initialPage)}}is-active{{/if}}" data-page="{{this.pageNumber}}" data-page-id="{{this.id}}" data-chapter="{{this.chapter}}" data-bookmarked="{{#if this.isBookmarked}}1{{else}}0{{/if}}" data-liked="{{#if this.isLiked}}1{{else}}0{{/if}}" data-like-count="{{this.likeCount}}">
+                <h2 class="reader-chapter-heading">Chapter {{this.chapter}}{{#if this.chapterTitle}}: {{this.chapterTitle}}{{/if}}</h2>
+                <div class="chapter-content">{{{novelMarkdown this.content}}}</div>
+            </section>
+            {{/each}}
+        </div>
     </article>
 
-    <nav class="novel-pager" aria-label="Novel navigation">
-        {{#if previousNovel}}<a class="novel-page-button previous" href="/user/novel/{{previousNovel.id}}"><span>&larr; Previous</span><strong>{{previousNovel.title}}</strong></a>{{else}}<span class="novel-page-button disabled"><span>&larr; Previous</span><strong>You are at the first novel</strong></span>{{/if}}
-        {{#if nextNovel}}<a class="novel-page-button next" href="/user/novel/{{nextNovel.id}}"><span>Next &rarr;</span><strong>{{nextNovel.title}}</strong></a>{{else}}<span class="novel-page-button disabled"><span>Next &rarr;</span><strong>You are at the latest novel</strong></span>{{/if}}
+    <nav class="novel-pager" aria-label="Page navigation">
+        <button type="button" class="novel-page-button previous" id="reader-prev-btn">
+            <span>&larr; Previous</span>
+            <strong id="reader-prev-label">Previous page</strong>
+        </button>
+        <button type="button" class="novel-page-button next" id="reader-next-btn">
+            <span>Next &rarr;</span>
+            <strong id="reader-next-label">Next page</strong>
+        </button>
     </nav>
 
     <section class="reader-comments" id="comments">
-        <header class="comments-heading"><div><span class="admin-eyebrow">READER COMMUNITY</span><h2>Comments</h2><p>Share your thoughts about this story.</p></div><span class="comments-count">{{comments.length}} comments</span></header>
-        {{#if reportSubmitted}}<p class="report-confirmation" role="status">Thanks. Your report has been sent to the moderation team.</p>{{/if}}
-        <form class="comment-form" method="post" action="/user/novel/{{novel.id}}/comments">
-            <label for="comment-content">Write a comment</label>
-            <textarea id="comment-content" name="content" maxlength="5000" rows="4" placeholder="What did you think of this novel?" required></textarea>
-            <div class="comment-form-footer"><small>Maximum 5,000 characters</small><button class="admin-primary" type="submit">Post comment <span>&rarr;</span></button></div>
-        </form>
-        <div class="comment-list">
-            {{#each comments}}
-            <article class="reader-comment {{#if this.is_removed}}comment-removed{{/if}}">
-                <div class="comment-meta"><strong>{{this.username}}</strong><time>{{this.created_at}}{{#if this.was_edited}} · edited {{this.updated_at}}{{/if}}</time></div>
-                {{#if this.is_removed}}
-                <p class="removed-comment-notice">Comment removed. <strong>Reason:</strong> {{this.removal_reason}}</p>
-                {{else}}
-                <p>{{this.content}}</p>
-                <div class="comment-actions">
-                    {{#if this.is_mine}}
-                    <details class="comment-edit"><summary>Edit your comment</summary><form method="post" action="/user/comments/{{this.id}}/edit"><textarea name="content" maxlength="5000" rows="3" required>{{this.content}}</textarea><button class="small-action" type="submit">Save edit</button></form></details>
-                    <form method="post" action="/user/comments/{{this.id}}/delete" onsubmit="return confirm('Delete your comment from the discussion?')"><button class="small-action" type="submit">Delete</button></form>
-                    {{else}}
-                    <details class="comment-report"><summary>Report comment</summary><form method="post" action="/user/comments/{{this.id}}/report"><label>Reason<select name="reason" required><option value="">Choose a reason</option><option value="spam">Spam</option><option value="scam">Scam</option><option value="harassment">Harassment</option><option value="threats">Threats</option><option value="hate_speech">Hate speech</option><option value="illegal_content">Illegal content</option><option value="offensive_language">Offensive language</option><option value="personal_attack">Personal attack</option><option value="misleading_information">Misleading information</option><option value="repetitive_promotion">Repetitive promotion</option><option value="other">Other</option></select></label><label>Details (optional)<textarea name="details" maxlength="1000" rows="2"></textarea></label><button class="small-action" type="submit">Send report</button></form></details>
-                    {{/if}}
+        {{#each pages}}
+        <div class="reader-comments-panel {{#if (eq this.pageNumber ../initialPage)}}is-active{{/if}}" data-page="{{this.pageNumber}}">
+            <header class="comments-heading"><div><span class="admin-eyebrow">READER COMMUNITY &middot; CHAPTER {{this.chapter}}{{#if this.chapterTitle}} &mdash; {{this.chapterTitle}}{{/if}}</span><h2>Comments</h2><p>Share your thoughts about this chapter.</p></div><span class="comments-count">{{this.commentCount}} comments</span></header>
+            {{#if ../reportSubmitted}}<p class="report-confirmation" role="status">Thanks. Your report has been sent to the moderation team.</p>{{/if}}
+            <form class="comment-form" method="post" action="/user/novel/{{this.id}}/comments">
+                <label for="comment-content-{{this.id}}">Write a comment for Chapter {{this.chapter}}</label>
+                <div class="comment-textarea-wrap">
+                    <textarea id="comment-content-{{this.id}}" name="content" maxlength="1000" rows="4" placeholder="What did you think of Chapter {{this.chapter}}?" required></textarea>
+                    <span class="comment-words-badge" aria-live="polite">1000 characters left</span>
                 </div>
-                {{/if}}
-            </article>
-            {{else}}<p class="empty-state">No comments yet. Be the first to share your thoughts.</p>{{/each}}
+                <div class="comment-form-footer"><small class="comment-word-limit" data-max-chars="1000">1000 characters left (0 / 1000)</small><button class="admin-primary" type="submit">Post comment <span>&rarr;</span></button></div>
+            </form>
+            <div class="comment-list">
+                {{#each this.comments}}
+                <article class="reader-comment {{#if this.is_removed}}comment-removed{{/if}}" id="comment-{{this.id}}">
+                    <div class="comment-meta"><strong>{{this.username}}</strong><time>{{formatIndonesiaTime this.created_at}}</time></div>
+                    {{#if this.is_removed}}
+                    {{#if this.deleted_by_author}}
+                    <p class="removed-comment-notice">The comment doesn't exist.</p>
+                    {{else}}
+                    <p class="removed-comment-notice">Comment removed. <strong>Reason:</strong> {{this.removal_reason}}</p>
+                    {{/if}}
+                    {{else}}
+                    <p>{{this.content}}</p>
+                    <div class="comment-actions">
+                        <form method="post" action="/user/comments/{{this.id}}/reaction" class="comment-reaction-form"><input type="hidden" name="reaction" value="like"><button class="small-action reaction-btn {{#if this.is_liked}}is-liked{{/if}}" type="submit" aria-label="Like comment">&#128077; {{this.like_count}}</button></form>
+                        <form method="post" action="/user/comments/{{this.id}}/reaction" class="comment-reaction-form"><input type="hidden" name="reaction" value="dislike"><button class="small-action reaction-btn {{#if this.is_disliked}}is-disliked{{/if}}" type="submit" aria-label="Dislike comment">&#128078; {{this.dislike_count}}</button></form>
+                        <details class="comment-reply"><summary>Reply</summary><form method="post" action="/user/comments/{{this.id}}/reply"><textarea name="content" maxlength="1000" rows="2" placeholder="Reply to {{this.username}}..." required></textarea><button class="small-action" type="submit">Send reply</button></form></details>
+                        {{#if this.is_mine}}
+                        <details class="comment-edit"><summary>Edit</summary><form method="post" action="/user/comments/{{this.id}}/edit"><textarea name="content" maxlength="1000" rows="3" required>{{this.content}}</textarea><button class="small-action" type="submit">Save edit</button></form></details>
+                        <form method="post" action="/user/comments/{{this.id}}/delete" onsubmit="return confirm('Delete your comment from the discussion?')"><button class="comment-delete-btn" type="submit">Delete</button></form>
+                        {{else}}
+                        {{#if this.has_reported}}
+                        <details class="comment-reported-self"><summary>Reported</summary><p class="my-report-box"><strong>Reason:</strong> {{this.my_report_reason}}{{#if this.my_report_details}} &middot; {{this.my_report_details}}{{/if}} <span>({{this.my_report_status}})</span></p></details>
+                        {{else}}
+                        <details class="comment-report"><summary>Report comment</summary><form method="post" action="/user/comments/{{this.id}}/report"><label>Reason<select name="reason" required><option value="">Choose a reason</option><option value="spam">Spam</option><option value="scam">Scam</option><option value="harassment">Harassment</option><option value="threats">Threats</option><option value="hate_speech">Hate speech</option><option value="illegal_content">Illegal content</option><option value="offensive_language">Offensive language</option><option value="personal_attack">Personal attack</option><option value="misleading_information">Misleading information</option><option value="repetitive_promotion">Repetitive promotion</option><option value="emotional_damage">Emotional Damage</option><option value="other">Other</option></select></label><label>Details (optional)<textarea name="details" maxlength="1000" rows="2"></textarea></label><button class="small-action" type="submit">Send report</button></form></details>
+                        {{/if}}
+                        {{/if}}
+                    </div>
+                    {{/if}}
+                    {{#if this.replies.length}}
+                    <div class="comment-replies">
+                        {{#each this.replies}}
+                        <article class="reader-comment-reply {{#if this.is_removed}}comment-removed{{/if}}" id="comment-{{this.id}}">
+                            <div class="comment-meta"><strong>{{this.username}}</strong><time>{{formatIndonesiaTime this.created_at}}</time></div>
+                            {{#if this.reply_to_author}}
+                            <a href="#comment-{{this.reply_to_id}}" class="reply-context-quote">Replying to <strong>@{{this.reply_to_author}}</strong>: <span>"{{this.reply_to_snippet}}"</span></a>
+                            {{/if}}
+                            {{#if this.is_removed}}
+                            {{#if this.deleted_by_author}}
+                            <p class="removed-comment-notice">The comment doesn't exist.</p>
+                            {{else}}
+                            <p class="removed-comment-notice">Reply removed. <strong>Reason:</strong> {{this.removal_reason}}</p>
+                            {{/if}}
+                            {{else}}
+                            <p>{{this.content}}</p>
+                            <div class="comment-actions">
+                                <form method="post" action="/user/comments/{{this.id}}/reaction" class="comment-reaction-form"><input type="hidden" name="reaction" value="like"><button class="small-action reaction-btn {{#if this.is_liked}}is-liked{{/if}}" type="submit" aria-label="Like reply">&#128077; {{this.like_count}}</button></form>
+                                <form method="post" action="/user/comments/{{this.id}}/reaction" class="comment-reaction-form"><input type="hidden" name="reaction" value="dislike"><button class="small-action reaction-btn {{#if this.is_disliked}}is-disliked{{/if}}" type="submit" aria-label="Dislike reply">&#128078; {{this.dislike_count}}</button></form>
+                                <details class="comment-reply"><summary>Reply</summary><form method="post" action="/user/comments/{{this.id}}/reply"><textarea name="content" maxlength="1000" rows="2" placeholder="Reply to {{this.username}}..." required></textarea><button class="small-action" type="submit">Send reply</button></form></details>
+                                {{#if this.is_mine}}
+                                <details class="comment-edit"><summary>Edit</summary><form method="post" action="/user/comments/{{this.id}}/edit"><textarea name="content" maxlength="1000" rows="2" required>{{this.content}}</textarea><button class="small-action" type="submit">Save edit</button></form></details>
+                                <form method="post" action="/user/comments/{{this.id}}/delete" onsubmit="return confirm('Delete your reply?')"><button class="comment-delete-btn" type="submit">Delete</button></form>
+                                {{else}}
+                                {{#if this.has_reported}}
+                                <details class="comment-reported-self"><summary>Reported</summary><p class="my-report-box"><strong>Reason:</strong> {{this.my_report_reason}}{{#if this.my_report_details}} &middot; {{this.my_report_details}}{{/if}} <span>({{this.my_report_status}})</span></p></details>
+                                {{else}}
+                                <details class="comment-report"><summary>Report comment</summary><form method="post" action="/user/comments/{{this.id}}/report"><label>Reason<select name="reason" required><option value="">Choose a reason</option><option value="spam">Spam</option><option value="scam">Scam</option><option value="harassment">Harassment</option><option value="threats">Threats</option><option value="hate_speech">Hate speech</option><option value="illegal_content">Illegal content</option><option value="offensive_language">Offensive language</option><option value="personal_attack">Personal attack</option><option value="misleading_information">Misleading information</option><option value="repetitive_promotion">Repetitive promotion</option><option value="emotional_damage">Emotional Damage</option><option value="other">Other</option></select></label><label>Details (optional)<textarea name="details" maxlength="1000" rows="2"></textarea></label><button class="small-action" type="submit">Send report</button></form></details>
+                                {{/if}}
+                                {{/if}}
+                            </div>
+                            {{/if}}
+                        </article>
+                        {{/each}}
+                    </div>
+                    {{/if}}
+                </article>
+                {{else}}<p class="empty-state">No comments yet for Chapter {{this.chapter}}. Be the first to share your thoughts.</p>{{/each}}
+            </div>
         </div>
+        {{/each}}
     </section>
-
-
 </main>
+<script>
+(() => {
+    const reader = document.getElementById('story-reader');
+    if (!reader) return;
+    const totalPages = Math.max(1, Number(reader.dataset.totalPages) || 1);
+    let currentPage = Math.min(totalPages, Math.max(1, Number(reader.dataset.initialPage) || 1));
+
+    const panels = Array.from(document.querySelectorAll('.reader-page-panel'));
+    const commentPanels = Array.from(document.querySelectorAll('.reader-comments-panel'));
+    const currentLabel = document.getElementById('reader-current-page');
+    const select = document.getElementById('reader-page-select');
+    const prevBtn = document.getElementById('reader-prev-btn');
+    const nextBtn = document.getElementById('reader-next-btn');
+    const prevLabel = document.getElementById('reader-prev-label');
+    const nextLabel = document.getElementById('reader-next-label');
+    const bookmarkForm = document.getElementById('reader-bookmark-form');
+    const bookmarkBtn = document.getElementById('reader-bookmark-btn');
+    const likeForm = document.getElementById('reader-like-form');
+    const likeBtn = document.getElementById('reader-like-btn');
+
+    const renderPage = (nextPage, scrollTop = false) => {
+        currentPage = Math.min(totalPages, Math.max(1, nextPage));
+        let activePanel = null;
+        panels.forEach((panel) => {
+            const isActive = Number(panel.dataset.page) === currentPage;
+            panel.classList.toggle('is-active', isActive);
+            if (isActive) activePanel = panel;
+        });
+        commentPanels.forEach((panel) => {
+            panel.classList.toggle('is-active', Number(panel.dataset.page) === currentPage);
+        });
+        if (activePanel && bookmarkForm && bookmarkBtn) {
+            const pageId = activePanel.dataset.pageId;
+            const chapterNum = activePanel.dataset.chapter || currentPage;
+            const isBookmarked = activePanel.dataset.bookmarked === '1';
+            bookmarkForm.action = `/user/novel/${pageId}/bookmark`;
+            bookmarkBtn.innerHTML = isBookmarked
+                ? `&hearts; Remove bookmark (Chapter ${chapterNum})`
+                : `&#9825; Save bookmark (Chapter ${chapterNum})`;
+        }
+        if (activePanel && likeForm && likeBtn) {
+            const pageId = activePanel.dataset.pageId;
+            const chapterNum = activePanel.dataset.chapter || currentPage;
+            const isLiked = activePanel.dataset.liked === '1';
+            const likeCount = Number(activePanel.dataset.likeCount || 0);
+            likeForm.action = `/user/novel/${pageId}/like`;
+            likeBtn.innerHTML = isLiked
+                ? `&#128077; Liked Chapter ${chapterNum} (${likeCount})`
+                : `&#128077; Like Chapter ${chapterNum} (${likeCount})`;
+            likeBtn.style.background = isLiked ? 'rgba(56, 189, 248, .18)' : '';
+            likeBtn.style.borderColor = isLiked ? '#0284c7' : '';
+            likeBtn.style.color = isLiked ? '#0284c7' : '';
+        }
+        if (currentLabel) currentLabel.textContent = String(currentPage);
+        if (select) select.value = String(currentPage);
+
+        if (prevBtn) {
+            prevBtn.disabled = currentPage <= 1;
+            prevBtn.classList.toggle('disabled', currentPage <= 1);
+        }
+        if (nextBtn) {
+            nextBtn.disabled = currentPage >= totalPages;
+            nextBtn.classList.toggle('disabled', currentPage >= totalPages);
+        }
+        if (prevLabel) prevLabel.textContent = currentPage <= 1 ? 'First page' : `Page ${currentPage - 1}`;
+        if (nextLabel) nextLabel.textContent = currentPage >= totalPages ? 'Last page' : `Page ${currentPage + 1}`;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', String(currentPage));
+        window.history.replaceState({}, '', url.toString());
+
+        if (scrollTop) {
+            reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => renderPage(currentPage - 1, true));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderPage(currentPage + 1, true));
+    if (select) select.addEventListener('change', () => renderPage(Number(select.value), true));
+
+    document.addEventListener('keydown', (event) => {
+        if (event.target.closest('input, textarea, select')) return;
+        if (event.key === 'ArrowLeft' && currentPage > 1) renderPage(currentPage - 1, true);
+        if (event.key === 'ArrowRight' && currentPage < totalPages) renderPage(currentPage + 1, true);
+    });
+
+    renderPage(currentPage, false);
+
+    document.querySelectorAll('.comment-form').forEach((form) => {
+        const textarea = form.querySelector('textarea[name="content"]');
+        const limitLabel = form.querySelector('.comment-word-limit');
+        const boxBadge = form.querySelector('.comment-words-badge');
+        const maxChars = Number(limitLabel?.dataset.maxChars) || 1000;
+        if (!textarea || !limitLabel) return;
+        const updateCharCounter = () => {
+            const chars = textarea.value.length;
+            const remaining = maxChars - chars;
+            const remainingText = remaining >= 0
+                ? `${remaining} character${remaining === 1 ? '' : 's'} left`
+                : `${Math.abs(remaining)} character${Math.abs(remaining) === 1 ? '' : 's'} over limit`;
+            limitLabel.textContent = `${remainingText} (${chars} / ${maxChars})`;
+            limitLabel.style.color = remaining < 0 ? '#dc2626' : '';
+            if (boxBadge) {
+                boxBadge.textContent = remainingText;
+                boxBadge.classList.toggle('is-over', remaining < 0);
+            }
+        };
+        textarea.addEventListener('input', updateCharCounter);
+        form.addEventListener('submit', (event) => {
+            if (textarea.value.trim().length > maxChars) {
+                event.preventDefault();
+                alert(`Comment cannot exceed ${maxChars} characters.`);
+                textarea.focus();
+            }
+        });
+        updateCharCounter();
+    });
+    document.querySelectorAll('.reply-context-quote').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            const targetId = link.getAttribute('href')?.slice(1);
+            const targetEl = targetId ? document.getElementById(targetId) : null;
+            if (!targetEl) return;
+            event.preventDefault();
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.classList.remove('is-highlighted');
+            void targetEl.offsetWidth;
+            targetEl.classList.add('is-highlighted');
+            window.history.replaceState({}, '', `#${targetId}`);
+        });
+    });
+
+    if (window.location.hash.startsWith('#comment-')) {
+        const targetEl = document.getElementById(window.location.hash.slice(1));
+        if (targetEl) {
+            window.setTimeout(() => {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                targetEl.classList.add('is-highlighted');
+            }, 80);
+        }
+    }
+})();
+</script>

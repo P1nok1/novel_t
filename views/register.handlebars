@@ -1,32 +1,43 @@
 ﻿<section class="auth-page">
     <div class="auth-story">
         <div class="auth-story-content">
-            <a class="auth-story-brand" href="/">Novel Workspace</a>
-            <span class="auth-story-kicker">A HOME FOR STORIES</span>
-            <h1>Every story begins with <em>one page.</em></h1>
-            <p class="auth-story-copy">Temukan cerita baru, ikuti perjalanan para tokoh, dan simpan novel favoritmu dalam satu ruang baca.</p>
+            <a class="auth-story-brand" href="/">Welcome</a>
+            <span class="auth-story-kicker">A Site For Stories</span>
+            <h1>Every story begins with <em>one click.</em></h1>
+            <p class="auth-story-copy">Discover new stories, follow every character's journey, and save your favorite
+                novels in one reading space.</p>
             <div class="auth-book-art" aria-hidden="true">
                 <div class="auth-book-glow"></div>
-                <div class="auth-book-cover"><span class="auth-cover-line"></span><span class="auth-cover-title">THE<br>STORY<br>GOES ON</span><span class="auth-cover-mark">✦</span></div>
-                <span class="auth-star one">✦</span><span class="auth-star two">✧</span><span class="auth-star three">✦</span>
+                <div class="auth-book-cover"><span class="auth-cover-line"></span><span
+                        class="auth-cover-title">THE<br>STORY<br>GOES ON</span><span class="auth-cover-mark">✦</span>
+                </div>
+                <span class="auth-star one">✦</span><span class="auth-star two">✧</span><span
+                    class="auth-star three">✦</span>
             </div>
             <p class="auth-story-caption">READ · IMAGINE · REMEMBER</p>
         </div>
-        <div class="auth-story-footer"><span>Novel Blog Project</span><span>Made for readers & dreamers</span></div>
+        <div class="auth-story-footer"><span>Place for readers</span><span>Made for dreamers</span></div>
     </div>
     <main class="auth-form-side">
         <div class="auth-topline"><span>YOUR NEXT CHAPTER</span><span class="auth-topline-dot"></span></div>
         <div class="auth-form-panel">
             <span class="auth-form-kicker">JOIN THE LIBRARY</span>
             <h2>Find your next<br>favorite story.</h2>
-            <p class="auth-form-intro">Buat akun untuk menyimpan novel dan mengikuti cerita yang kamu sukai.</p>
+            <p class="auth-form-intro">Create an account to save novels and follow the stories you love.</p>
+            <p class="auth-notice" id="not-registered-notice"
+                style="display:none; padding: 10px 12px; border-radius: 8px; background: rgba(56, 189, 248, .15); color: #0369a1; font-size: 13px; margin-bottom: 14px;">
+                Account not found. Please register as a member first.</p>
+            <script>if (new URLSearchParams(window.location.search).get('not_registered') === '1') { document.getElementById('not-registered-notice').style.display = 'block'; }</script>
             <form method="POST" action="/register" class="auth-form">
-                <div class="auth-field"><label for="username">Username</label><input type="text" name="username" id="username" placeholder="Choose a username" autocomplete="username" required></div>
-                <div class="auth-field"><label for="password">Password</label><input type="password" name="password" id="password" placeholder="Create a password" autocomplete="new-password" required></div>
-                <div class="auth-form-options"><label><input type="checkbox" name="remember"> Remember me</label><a href="/login">Already have an account?</a></div>
+                <div class="auth-field"><label for="username">Username</label><input type="text" name="username"
+                        id="username" placeholder="Choose a username" autocomplete="username" required></div>
+                <div class="auth-field"><label for="password">Password</label><input type="password" name="password"
+                        id="password" placeholder="Create a password" autocomplete="new-password" required></div>
+                <div class="auth-form-options"><label><input type="checkbox" name="remember"> Remember me</label><a
+                        href="/login">Already have an account?</a></div>
                 <button class="auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
             </form>
-            <p class="auth-switch">Sudah memiliki akun? <a href="/login">Login</a></p>
+            <p class="auth-switch">Already have an account? <a href="/login">Login</a></p>
             <div class="auth-divider"><span>YOUR SPACE FOR STORIES</span></div>
         </div>
         <div class="auth-form-footer">A quiet place to get lost in a good book.</div>

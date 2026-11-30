@@ -1,11 +1,11 @@
 <main class="admin-content">
-    <section class="admin-heading"><span class="admin-eyebrow">READER PROFILE</span><h1>Edit user</h1><p>Perbarui username atau email akun pembaca.</p></section>
+    <section class="admin-heading"><span class="admin-eyebrow">READER PROFILE</span><h1>Edit user</h1><p>Update reader username or email.</p></section>
     <section class="admin-card user-edit-card">
-        <div class="user-record-meta"><span>User ID <strong>#{{editUser.id}}</strong></span><span>Terdaftar <strong>{{editUser.created_at}}</strong></span></div>
+        <div class="user-record-meta"><span>User ID <strong>#{{editUser.id}}</strong></span><span>Registered <strong>{{editUser.created_at}}</strong></span></div>
         <form method="post" action="/admin/users/{{editUser.id}}/edit" class="editor-form">
             <label>Username<input name="username" value="{{editUser.username}}" maxlength="255" required></label>
             <label>Email<input type="email" name="email" value="{{editUser.email}}" maxlength="255" required></label>
-            <div class="editor-submit-row"><a class="editor-cancel" href="/admin/users/manage">Kembali</a><button class="admin-primary" type="submit">Simpan perubahan <span>&rarr;</span></button></div>
+            <div class="editor-submit-row"><a class="editor-cancel" href="/admin/users/manage">Back</a><button class="admin-primary" type="submit">Save changes <span>&rarr;</span></button></div>
         </form>
     </section>
 </main>

@@ -6,8 +6,18 @@
         <div class="moderation-list">
             {{#each reports}}
             <article class="moderation-item">
-                <div class="moderation-meta"><strong>{{this.comment_author}}</strong><span>on {{this.novel_title}}</span><time>{{this.created_at}}</time></div>
+                <div class="moderation-meta"><strong>{{this.comment_author}}</strong><span>on {{this.novel_title}}</span><time>{{formatIndonesiaTime this.created_at}}</time></div>
                 <blockquote class="moderation-quote">{{this.content}}</blockquote>
+                {{#if this.commentReports.length}}
+                <div class="moderation-reports-box">
+                    <strong>Reported reason(s):</strong>
+                    <ul>
+                        {{#each this.commentReports}}
+                        <li><strong>{{this.reporter_name}}</strong> chose <em>{{this.reason}}</em>{{#if this.details}} &mdash; "{{this.details}}"{{/if}} <span class="status-pill status-draft">{{this.status}}</span></li>
+                        {{/each}}
+                    </ul>
+                </div>
+                {{/if}}
                 <p><strong>Reported by {{this.reporter_name}}:</strong> {{this.reason}}</p>
                 {{#if this.details}}<p class="moderation-detail">{{this.details}}</p>{{/if}}
                 <form class="moderation-review-form" method="post" action="/admin/comments/reports/{{this.id}}/review">
@@ -24,6 +34,7 @@
         <div class="admin-card-heading"><div><h2>All comments</h2><p>Search by comment, author, or novel.</p></div></div>
         <form class="moderation-filters" method="get" action="/admin/comments">
             <input type="search" name="q" value="{{q}}" placeholder="Search comments, users, novels">
+            <input type="date" name="date" value="{{date}}" aria-label="Filter by date">
             <select name="status" aria-label="Filter comments">
                 <option value="reported" {{#if (eq status "reported")}}selected{{/if}}>Pending reports</option>
                 <option value="active" {{#if (eq status "active")}}selected{{/if}}>Active</option>
@@ -31,28 +42,88 @@
                 <option value="all" {{#if (eq status "all")}}selected{{/if}}>All</option>
             </select>
             <button class="admin-primary" type="submit">Search</button>
+            {{#if date}}<a class="small-action" href="/admin/comments?status={{status}}&q={{q}}">Clear date</a>{{/if}}
         </form>
         <div class="moderation-list">
             {{#each comments}}
             <article class="moderation-item {{#if this.is_removed}}is-removed{{/if}}">
-                <div class="moderation-meta"><strong>{{this.username}}</strong><span>on {{this.novel_title}}</span><time>{{this.created_at}}</time>{{#if this.pending_reports}}<span class="status-pill status-off">{{this.pending_reports}} pending report(s)</span>{{/if}}{{#if this.is_removed}}<span class="status-pill status-draft">Removed</span>{{/if}}</div>
+                <div class="moderation-meta"><strong>{{this.username}}</strong><span>on {{this.novel_title}} &middot; Chapter {{this.chapter}}{{#if this.chapter_title}} ({{this.chapter_title}}){{/if}}</span><time>{{formatIndonesiaTime this.created_at}}</time>{{#if this.pending_reports}}<span class="status-pill status-off">{{this.pending_reports}} pending report(s)</span>{{/if}}{{#if this.is_removed}}<span class="status-pill status-draft">Removed</span>{{/if}}</div>
+                {{#if this.reply_to_author}}
+                <a class="reply-context-quote" href="/user/novel/{{this.novel_id}}#comment-{{this.id}}">Replying to <strong>@{{this.reply_to_author}}</strong>: <span>"{{this.reply_to_content}}"</span></a>
+                {{/if}}
                 <blockquote class="moderation-quote">{{this.content}}</blockquote>
+                {{#if this.commentReports.length}}
+                <div class="moderation-reports-box">
+                    <strong>Reported reason(s):</strong>
+                    <ul>
+                        {{#each this.commentReports}}
+                        <li><strong>{{this.reporter_name}}</strong> chose <em>{{this.reason}}</em>{{#if this.details}} &mdash; "{{this.details}}"{{/if}} <span class="status-pill status-draft">{{this.status}}</span></li>
+                        {{/each}}
+                    </ul>
+                </div>
+                {{/if}}
                 {{#if this.is_removed}}<p class="moderation-detail"><strong>Removal reason:</strong> {{this.removal_reason}}</p>
                 <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/restore" onsubmit="return confirm('Restore this comment to the public discussion?')"><label>Reason for restoring<input name="reason" maxlength="1000" required></label><button class="small-action" type="submit">Restore comment</button></form>
                 <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/permanent-delete" onsubmit="return confirm('Permanently delete this removed comment? Its text will only remain in the moderation audit snapshot.')"><label>Reason for permanent deletion<input name="reason" maxlength="1000" required></label><button class="small-action moderation-remove" type="submit">Delete permanently</button></form>
                 {{else}}
+                <details class="moderation-edit"><summary>Reply to comment</summary><form class="editor-form" method="post" action="/admin/comments/{{this.id}}/reply"><label>Reply<textarea name="content" maxlength="1000" rows="3" placeholder="Reply to {{this.username}}..." required></textarea></label><button class="small-action" type="submit">Send reply</button></form></details>
                 <details class="moderation-edit"><summary>Edit comment</summary><form class="editor-form" method="post" action="/admin/comments/{{this.id}}/edit"><label>Comment<textarea name="content" maxlength="5000" rows="4" required>{{this.content}}</textarea></label><label>Reason for edit<input name="reason" maxlength="1000" placeholder="What inappropriate content did you correct?" required></label><button class="small-action" type="submit">Save corrected comment</button></form></details>
                 <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/remove" onsubmit="return confirm('Remove this comment from public view? The action and reason will be recorded in moderation history.')"><label>Removal reason<input name="reason" maxlength="500" placeholder="Select a clear guideline reason" required></label><button class="small-action moderation-remove" type="submit">Remove comment</button></form>
+                <form class="moderation-inline-form" method="post" action="/admin/comments/{{this.id}}/delete" onsubmit="return confirm('Permanently delete this user comment?')"><button class="small-action moderation-remove" type="submit">Delete comment</button></form>
                 {{/if}}
             </article>
             {{else}}<p class="empty-state">No comments match this filter.</p>{{/each}}
         </div>
     </section>
 
-    <section class="admin-card moderation-section">
-        <div class="admin-card-heading"><div><h2>Moderation history</h2><p>Most recent 50 actions</p></div></div>
-        <div class="table-scroll"><table class="admin-table"><thead><tr><th>Date</th><th>Admin</th><th>Comment</th><th>Action</th><th>Reason</th></tr></thead><tbody>
-            {{#each history}}<tr><td>{{this.created_at}}</td><td>{{this.admin_name}}</td><td>#{{this.comment_id}}</td><td>{{this.action}}</td><td>{{this.reason}}{{#if this.content_snapshot}}<details><summary>Original text</summary>{{this.content_snapshot}}</details>{{/if}}</td></tr>{{else}}<tr><td colspan="5">No moderation actions have been recorded.</td></tr>{{/each}}
+    <section class="admin-card moderation-section" id="history">
+        <div class="admin-card-heading history-heading">
+            <div>
+                <h2>Moderation history</h2>
+                <p>Showing up to {{historyLimit}} actions (drag bottom-right corner of table to resize)</p>
+            </div>
+            <div class="history-controls">
+                <form class="history-filter-form" method="get" action="/admin/comments#history">
+                    <input type="hidden" name="q" value="{{q}}">
+                    <input type="hidden" name="status" value="{{status}}">
+                    <input type="hidden" name="date" value="{{date}}">
+                    <label>Show
+                        <select name="historyLimit" aria-label="Rows to show" onchange="this.form.submit()">
+                            <option value="10" {{#if (eq historyLimit 10)}}selected{{/if}}>10</option>
+                            <option value="100" {{#if (eq historyLimit 100)}}selected{{/if}}>100</option>
+                            <option value="200" {{#if (eq historyLimit 200)}}selected{{/if}}>200</option>
+                            <option value="500" {{#if (eq historyLimit 500)}}selected{{/if}}>500</option>
+                        </select>
+                    </label>
+                    <label>Sort by
+                        <select name="historySort" aria-label="Sort moderation history" onchange="this.form.submit()">
+                            <option value="date" {{#if (eq historySort "date")}}selected{{/if}}>Date</option>
+                            <option value="admin" {{#if (eq historySort "admin")}}selected{{/if}}>Admin</option>
+                            <option value="comment" {{#if (eq historySort "comment")}}selected{{/if}}>Comment</option>
+                            <option value="action" {{#if (eq historySort "action")}}selected{{/if}}>Action</option>
+                            <option value="reason" {{#if (eq historySort "reason")}}selected{{/if}}>Reason</option>
+                        </select>
+                    </label>
+                    <label>Order
+                        <select name="historyDir" aria-label="Sort order" onchange="this.form.submit()">
+                            <option value="desc" {{#if (eq historyDir "desc")}}selected{{/if}}>Descending</option>
+                            <option value="asc" {{#if (eq historyDir "asc")}}selected{{/if}}>Ascending</option>
+                        </select>
+                    </label>
+                </form>
+                <form method="post" action="/admin/comments/history/clear" onsubmit="return confirm('Clear all moderation history permanently?')">
+                    <button class="small-action moderation-remove" type="submit">Clear history</button>
+                </form>
+            </div>
+        </div>
+        <div class="table-scroll history-table-wrap"><table class="admin-table"><thead><tr>
+            <th><a class="history-sort-link {{#if (eq historySort 'date')}}is-sorted{{/if}}" href="/admin/comments?q={{q}}&status={{status}}&date={{date}}&historyLimit={{historyLimit}}&historySort=date&historyDir={{#if (eq historySort 'date')}}{{nextHistoryDir}}{{else}}desc{{/if}}#history">Date</a></th>
+            <th><a class="history-sort-link {{#if (eq historySort 'admin')}}is-sorted{{/if}}" href="/admin/comments?q={{q}}&status={{status}}&date={{date}}&historyLimit={{historyLimit}}&historySort=admin&historyDir={{#if (eq historySort 'admin')}}{{nextHistoryDir}}{{else}}asc{{/if}}#history">Admin</a></th>
+            <th><a class="history-sort-link {{#if (eq historySort 'comment')}}is-sorted{{/if}}" href="/admin/comments?q={{q}}&status={{status}}&date={{date}}&historyLimit={{historyLimit}}&historySort=comment&historyDir={{#if (eq historySort 'comment')}}{{nextHistoryDir}}{{else}}asc{{/if}}#history">Comment</a></th>
+            <th><a class="history-sort-link {{#if (eq historySort 'action')}}is-sorted{{/if}}" href="/admin/comments?q={{q}}&status={{status}}&date={{date}}&historyLimit={{historyLimit}}&historySort=action&historyDir={{#if (eq historySort 'action')}}{{nextHistoryDir}}{{else}}asc{{/if}}#history">Action</a></th>
+            <th><a class="history-sort-link {{#if (eq historySort 'reason')}}is-sorted{{/if}}" href="/admin/comments?q={{q}}&status={{status}}&date={{date}}&historyLimit={{historyLimit}}&historySort=reason&historyDir={{#if (eq historySort 'reason')}}{{nextHistoryDir}}{{else}}asc{{/if}}#history">Reason</a></th>
+        </tr></thead><tbody>
+            {{#each history}}<tr><td>{{formatIndonesiaTime this.created_at}}</td><td>{{this.admin_name}}</td><td>#{{this.comment_id}}</td><td>{{this.action}}</td><td>{{this.reason}}{{#if this.content_snapshot}}<details><summary>Original text</summary>{{this.content_snapshot}}</details>{{/if}}</td></tr>{{else}}<tr><td colspan="5">No moderation actions have been recorded.</td></tr>{{/each}}
         </tbody></table></div>
     </section>
 </main>

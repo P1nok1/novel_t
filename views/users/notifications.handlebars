@@ -1,0 +1,29 @@
+<main class="reader-content">
+    <header class="reader-heading">
+        <span class="admin-eyebrow">INBOX &amp; REPLIES</span>
+        <h1>Notifications</h1>
+        <p>Replies and likes on your comments.</p>
+    </header>
+    <section class="admin-card activity-list">
+        {{#each notifications}}
+        <a href="/user/novel/{{this.novel_id}}#comment-{{this.target_id}}" class="activity-row notification-row {{#unless this.is_read}}is-unread{{/unless}}">
+            <div class="notification-body">
+                {{#if this.isLike}}
+                <span>&#128077; <strong>{{this.actor_name}}</strong> liked your comment on <em>{{this.novel_title}} (Chapter {{this.chapter}})</em></span>
+                {{#if this.target_content}}<p class="notification-topic">"{{this.target_content}}"</p>{{/if}}
+                {{else if this.isReported}}
+                <span>&#9888;&#65039; Your comment on <em>{{this.novel_title}} (Chapter {{this.chapter}})</em> was reported</span>
+                {{#if this.target_content}}<p class="notification-topic">"{{this.target_content}}"</p>{{/if}}
+                {{else}}
+                <span><strong>{{this.actor_name}}</strong> replied to <strong>@{{this.parent_author_name}}</strong> on <em>{{this.novel_title}} (Chapter {{this.chapter}})</em></span>
+                {{#if this.target_content}}<p class="notification-topic">Topic: "{{this.target_content}}"</p>{{/if}}
+                <p class="notification-snippet">{{this.content}}</p>
+                {{/if}}
+            </div>
+            <time>{{formatIndonesiaTime this.created_at}}</time>
+        </a>
+        {{else}}
+        <p class="empty-state">No notifications yet. When someone replies or likes your comment, it will appear here.</p>
+        {{/each}}
+    </section>
+</main>
