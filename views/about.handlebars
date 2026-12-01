@@ -1,0 +1,39 @@
+<div class="public-home {{#if user}}authenticated-home{{/if}} about-page">
+    {{#unless user}}
+    <div class="home-topbar">
+        <a class="home-login-button" href="/login">Login</a>
+        <a class="home-register-button" href="/register">Register</a>
+    </div>
+    {{/unless}}
+    <section class="index-hero" aria-labelledby="about-title">
+        <div class="home-feature-bubble" id="about" role="region" aria-label="About this website">
+            <div class="home-bubble-badges">
+                <span class="home-bubble-title" id="about-title">My Idea of this website</span>
+                <span class="home-bubble-sub">STORIES &amp; IMAGINATION &middot; A PLACE WHERE STORIES COME TO LIFE</span>
+                <div class="home-bubble-body">
+                    <p>I created this website with one simple purpose: to share the stories I have always longed to tell.
+                    For a long time, I carried countless ideas, imaginations, and stories in my mind. I wanted to turn
+                    them into something meaningful, something that others could read, experience, and perhaps connect
+                    with. However, I never really knew where to begin or how to bring those thoughts into words.</p>
+
+                    <p>Instead of letting those ideas remain unfinished dreams, I decided to take a different path. I began
+                    learning how to build a website, exploring the world of web development and design, and challenging
+                    myself to create a place where my stories could finally have a home.</p>
+
+                    <p>This website is more than just a collection of written pages. It represents my willingness to learn,
+                    my determination to improve, and my courage to share something that once existed only in my
+                    imagination.</p>
+
+                    <p>I may not be a professional writer, and my stories may not be perfect, but every word is part of a
+                    journey I have chosen to begin.</p>
+
+                    <p>My hope is simple: to create stories that take readers beyond the ordinary, awaken their
+                    imagination, and leave something worth remembering.</p>
+
+                    <p>Welcome to my world of stories. I hope you enjoy reading them as much as I enjoy bringing them to
+                    life.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

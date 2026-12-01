@@ -1,14 +1,13 @@
-import express from 'express'  //temanya const app = express ()
-import { engine } from 'express-handlebars' // app.engine('handlebars', engine()),,mapp.set('view engine' , 'handlebars')
+import express from 'express'
+import { engine } from 'express-handlebars'
 import session from "express-session"
-import path from 'path' //import file static
-import pool from './db.js' // demannya di db js
-import bcrypt from 'bcryptjs'//menganmankan password di hash
-import dotenv from 'dotenv'//fungsi meload configurasi dari .env
+import path from 'path'
+import pool from './db.js'
+import bcrypt from 'bcryptjs'
+import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
-import multer from 'multer'
 
-dotenv.config() //isi askses ke file .env untuk mengakses configurasi di file .env
+dotenv.config()
 
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
@@ -40,18 +39,18 @@ function novelMarkdown(value) {
 }
 
 const app = express()
-const port = process.env.PORT
+const port = process.env.PORT || 5701
 
-app.set('view engine', 'handlebars')
-app.set('views', './views')
-app.use(express.static("public"))
-app.use(express.urlencoded({
-    extended: true
-}))
+app.disable("x-powered-by")
+app.set("trust proxy", 1)
 
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    next();
+});
 
-// tambahkan pembaca partials file -> partials = file kecil2 yang berguna seperti lego
-// untuk membvangun menu, web , dan utilitas
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 app.engine('handlebars', engine({
@@ -59,10 +58,7 @@ app.engine('handlebars', engine({
     layoutsDir: path.join(__dirname, 'views/layouts'),
     partialsDir: [
         path.join(__dirname, 'views/admin'),
-        path.join(__dirname, 'views/user'),
         path.join(__dirname, 'views/users'),
-        path.join(__dirname, 'views/cashier'),
-        path.join(__dirname, 'views/warehouse'),
     ],
     defaultLayout: 'main',
     helpers: {
@@ -83,11 +79,11 @@ app.engine('handlebars', engine({
 }))
 
 app.set('view engine', 'handlebars')
-app.set('views', './views')
+app.set('views', path.join(__dirname, 'views'))
 
-
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')))
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.use(express.json({ limit: "1mb" }));
 
 app.use(
     session({
@@ -150,23 +146,51 @@ app.use(async (req, res, next) => {
     next();
 });
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, 'uploads/');
-    },
-    filename: (req, file, cb) => {
-        const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-        cb(null, unique + path.extname(file.originalname));
+const authRateBuckets = new Map();
+function authRateLimit(req, res, next) {
+    const ip = req.ip || req.socket?.remoteAddress || "unknown";
+    const now = Date.now();
+    const windowMs = 15 * 60 * 1000;
+    const entry = authRateBuckets.get(ip);
+    if (!entry || now > entry.resetAt) {
+        authRateBuckets.set(ip, { count: 1, resetAt: now + windowMs });
+        return next();
     }
-});
+    entry.count += 1;
+    if (entry.count > 25) {
+        return res.status(429).send("Too many attempts. Please try again in 15 minutes.");
+    }
+    next();
+}
 
+function safeRedirectBack(req, fallback) {
+    const referer = req.get("referer");
+    if (!referer) return fallback;
+    try {
+        const parsed = new URL(referer);
+        if (parsed.host === req.get("host")) {
+            return parsed.pathname + parsed.search + parsed.hash;
+        }
+    } catch {
+        // ignore invalid referer
+    }
+    return fallback;
+}
 
+function sanitizeImageUrl(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return null;
+    if (value.startsWith("/") && !value.startsWith("//")) return value;
+    try {
+        const parsed = new URL(value);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.toString();
+    } catch {
+        // invalid URL
+    }
+    return null;
+}
 
-const upload = multer({ storage });
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-
-function requireAuth(req, res, next) { // middleware
+function requireAuth(req, res, next) {
     if (!req.session || !req.session.user) {
         return res.redirect("/register")
     }
@@ -219,6 +243,12 @@ app.get("/home", requireAuth, (req, res) => {
         user: req.session.user
     });
 });
+app.get("/about", (req, res) => {
+    res.render("about", {
+        title: "About",
+        user: req.session?.user || null
+    });
+});
 // 2. Login route
 app.get("/login", (req, res) => {
     if (req.session?.user) {
@@ -227,11 +257,12 @@ app.get("/login", (req, res) => {
     res.render("login", { title: "Login" });
 });
 // Handle Login POST
-app.post("/login", async (req, res, next) => {
+app.post("/login", authRateLimit, async (req, res, next) => {
     try {
-        const { username, password } = req.body;
+        const username = String(req.body.username || "").trim();
+        const password = String(req.body.password || "");
         if (!username || !password) {
-            return res.status(400).send("Username dan password wajib diisi!");
+            return res.status(400).send("Username and password are required.");
         }
 
         const [rows] = await pool.query(
@@ -298,12 +329,15 @@ app.get("/register", (req, res) => {
     res.render("register", { title: "Register" });
 });
 
-app.post("/register", async (req, res) => {
+app.post("/register", authRateLimit, async (req, res) => {
     try {
-        const { username, password } = req.body;
-        // Basic validation
-        if (!username || !password) {
-            return res.status(400).send("Username and password are required.");
+        const username = String(req.body.username || "").trim();
+        const password = String(req.body.password || "");
+        if (!username || username.length < 3 || username.length > 50) {
+            return res.status(400).send("Username must be between 3 and 50 characters.");
+        }
+        if (!password || password.length < 6 || password.length > 128) {
+            return res.status(400).send("Password must be at least 6 characters.");
         }
         // Check if username already exists in database
         const [existingUser] = await pool.query(
@@ -467,7 +501,7 @@ app.post("/admin/comments/:id/reply", checkRole("admin"), async (req, res) => {
             "INSERT INTO comments (user_id, novel_id, parent_id, reply_to_id, content, is_read) VALUES (?, ?, ?, ?, ?, 0)",
             [req.session.user.id, target.novel_id, parentId, target.id, content]
         );
-        res.redirect(req.get("referer") || "/admin/comments?status=active");
+        res.redirect(safeRedirectBack(req, "/admin/comments?status=active"));
     } catch (err) {
         console.error("Admin reply comment error:", err);
         res.status(500).send("Could not save reply.");
@@ -546,7 +580,7 @@ app.post("/admin/comments/:id/delete", checkRole("admin"), async (req, res) => {
         await connection.execute("UPDATE comments SET reply_to_id = NULL WHERE reply_to_id = ?", [commentId]).catch(() => {});
         await connection.execute("DELETE FROM comments WHERE id = ?", [commentId]);
         await connection.commit();
-        res.redirect(req.get("referer") || "/admin/comments?status=active");
+        res.redirect(safeRedirectBack(req, "/admin/comments?status=active"));
     } catch (err) {
         await connection.rollback();
         console.error("Admin delete comment error:", err);
@@ -566,7 +600,11 @@ app.post("/admin/comments/:id/permanent-delete", checkRole("admin"), async (req,
         const [[comment]] = await connection.execute("SELECT content, is_removed FROM comments WHERE id = ? FOR UPDATE", [commentId]);
         if (!comment || !comment.is_removed) { await connection.rollback(); return res.status(404).send("Remove the comment before permanently deleting it."); }
         await connection.execute("INSERT INTO comment_moderation_history (comment_id, admin_id, action, reason, content_snapshot) VALUES (?, ?, 'permanently_deleted', ?, ?)", [commentId, req.session.user.id, reason, comment.content]);
+        await connection.execute("DELETE FROM comment_reactions WHERE comment_id = ?", [commentId]).catch(() => {});
         await connection.execute("DELETE FROM comment_reports WHERE comment_id = ?", [commentId]);
+        await connection.execute("DELETE FROM reply_notification_reads WHERE reply_id = ?", [commentId]).catch(() => {});
+        await connection.execute("UPDATE comments SET parent_id = NULL WHERE parent_id = ?", [commentId]).catch(() => {});
+        await connection.execute("UPDATE comments SET reply_to_id = NULL WHERE reply_to_id = ?", [commentId]).catch(() => {});
         await connection.execute("DELETE FROM comments WHERE id = ?", [commentId]);
         await connection.commit();
         res.redirect("/admin/comments?status=removed");
@@ -648,7 +686,7 @@ app.post("/admin/novel/manage", checkRole("admin"), async (req, res) => {
         if (!title || !content) return res.status(400).send("Judul dan isi novel wajib diisi");
         const [result] = await pool.execute(
             "INSERT INTO novels (user_id, chapter, chapter_title, title, synopsis, content, image_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [req.session.user.id, chapter, chapterTitle || null, title, synopsis || null, content, String(req.body.image_url || "").trim() || null, status]
+            [req.session.user.id, chapter, chapterTitle || null, title, synopsis || null, content, sanitizeImageUrl(req.body.image_url), status]
         );
         res.redirect(`/admin/novel/${result.insertId}/edit`);
     } catch (err) {
@@ -713,7 +751,7 @@ app.post("/admin/novel/:id/edit", checkRole("admin"), async (req, res) => {
         const chapterTitle = String(req.body.chapter_title || "").trim();
         const synopsis = String(req.body.synopsis || "").trim();
         const content = String(req.body.content || "").trim();
-        const imageUrl = String(req.body.image_url || "").trim() || null;
+        const imageUrl = sanitizeImageUrl(req.body.image_url);
         const status = req.body.status === "published" ? "published" : "draft";
         if (!Number.isSafeInteger(novelId) || novelId <= 0 || !title || !content) return res.status(400).send("Judul dan isi novel wajib diisi");
         await pool.execute("UPDATE novels SET chapter = ?, chapter_title = ?, title = ?, synopsis = ?, content = ?, image_url = ?, status = ? WHERE id = ?", [chapter, chapterTitle || null, title, synopsis || null, content, imageUrl, status, novelId]);
@@ -749,9 +787,12 @@ app.post("/admin/novel/:id/delete", checkRole("admin"), async (req, res) => {
             }
         };
         await safeExec("DELETE cr FROM comment_reports cr JOIN comments c ON c.id = cr.comment_id WHERE c.novel_id = ?", [novelId]);
+        await safeExec("DELETE crx FROM comment_reactions crx JOIN comments c ON c.id = crx.comment_id WHERE c.novel_id = ?", [novelId]);
+        await safeExec("DELETE rnr FROM reply_notification_reads rnr JOIN comments c ON c.id = rnr.reply_id WHERE c.novel_id = ?", [novelId]);
         await safeExec("DELETE FROM comments WHERE novel_id = ?", [novelId]);
         await safeExec("DELETE FROM bookmarks WHERE novel_id = ?", [novelId]);
         await safeExec("DELETE FROM reading_activity WHERE novel_id = ?", [novelId]);
+        await safeExec("DELETE FROM novel_likes WHERE novel_id = ?", [novelId]);
         await safeExec("DELETE FROM likes WHERE novels_id = ?", [novelId]);
         await pool.execute("DELETE FROM novels WHERE id = ?", [novelId]);
         res.redirect("/admin/novel/manage");
@@ -809,6 +850,7 @@ app.post("/admin/users/:id/access", checkRole("admin"), async (req, res) => {
 app.get("/admin/users/:id/activity", checkRole("admin"), async (req, res) => {
     try {
         const userId = Number(req.params.id);
+        if (!Number.isSafeInteger(userId) || userId <= 0) return res.status(400).send("Invalid user ID.");
         const [[targetUser]] = await pool.execute("SELECT id, username, email, created_at FROM users WHERE id = ? AND role = 'user'", [userId]);
         if (!targetUser) return res.status(404).send("User tidak ditemukan");
         const [activity] = await pool.execute(`SELECT ra.read_at, n.id AS novel_id, n.title FROM reading_activity ra JOIN novels n ON n.id = ra.novel_id WHERE ra.user_id = ? ORDER BY ra.read_at DESC LIMIT 100`, [userId]);
@@ -903,6 +945,7 @@ app.get("/user/novel", checkRole(["user", "admin"]), async (req, res) => {
 app.get("/user/novel/:id", checkRole(["user", "admin"]), async (req, res) => {
     try {
         const novelId = Number(req.params.id);
+        if (!Number.isSafeInteger(novelId) || novelId <= 0) return res.status(400).send("Invalid novel ID.");
         const [[requestedNovel]] = await pool.execute(`
             SELECT n.id, n.chapter, n.chapter_title, n.title, n.synopsis, n.content, n.image_url, n.created_at, u.username AS author_name
             FROM novels n
@@ -1140,7 +1183,7 @@ app.post("/user/novel/:id/bookmark", checkRole(["user", "admin"]), async (req, r
         const [[existing]] = await pool.execute("SELECT id FROM bookmarks WHERE user_id = ? AND novel_id = ?", [req.session.user.id, novelId]);
         if (existing) await pool.execute("DELETE FROM bookmarks WHERE id = ?", [existing.id]);
         else await pool.execute("INSERT INTO bookmarks (user_id, novel_id) VALUES (?, ?)", [req.session.user.id, novelId]);
-        res.redirect(req.get("referer") || "/user/novel");
+        res.redirect(safeRedirectBack(req, "/user/novel"));
     } catch (err) {
         console.error("Bookmark update error:", err);
         res.status(500).send("Gagal memperbarui bookmark");
@@ -1340,7 +1383,12 @@ async function ensureNovelAndCommentColumns() {
 
 ensureNovelAndCommentColumns();
 
+app.use((err, req, res, next) => {
+    console.error("Unhandled server error:", err);
+    if (res.headersSent) return next(err);
+    res.status(500).send("Internal Server Error");
+});
+
 app.listen(port, () => {
-    console.log("tess ganti 1")
-    console.log(`Server running on http://localhost:${port}`)
-})
+    console.log(`Server running on http://localhost:${port}`);
+});

@@ -7,7 +7,9 @@
     <title>{{title}}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <script>
         (function () {
@@ -29,33 +31,55 @@
     </div>
     <nav class="navbar aqua-navbar" aria-label="Main navigation">
         <a href="/" class="brand"><span class="brand-drop" aria-hidden="true">&#9679;</span></a>
-        
+
         <div class="nav-links">
             <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
                 <span class="theme-toggle-icon" aria-hidden="true">&#9790;</span>
             </button>
             {{#if user}}
-                <!-- ONLY visible when logged in -->
-                <a href="/home">Home</a>
-                {{#if (eq user.role "admin")}}
-                    <a href="/admin">Admin Dashboard</a>
-                    <a href="/user/novel">Latest Novels</a>
-                {{else}}
-                    <a href="/user/novel">Novels</a>
-                {{/if}}
-                <span>Hi, {{user.username}}!</span>
-                <a href="/logout">Logout</a>
+            <!-- ONLY visible when logged in -->
+            <a href="/home">Home</a>
+            {{#if (eq user.role "admin")}}
+            <a href="/admin">Admin Dashboard</a>
+            <a href="/user/novel">Latest Novels</a>
             {{else}}
-                <!-- Visible to guests (not logged in) -->
-                <a href="/login">Login</a>
-                <a href="/register">Register</a>
+            <a href="/user/novel">Book Shelf</a>
+            {{/if}}
+            <span>Hi, {{user.username}}!</span>
+            <a href="/logout">Logout</a>
+            {{else}}
+            <!-- Visible to guests (not logged in) -->
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
             {{/if}}
         </div>
     </nav>
-{{#if nav}}
+    {{#if nav}}
     {{> (lookup . "nav")}}
-{{/if}}
+    {{/if}}
     {{{body}}}
+
+    <footer class="site-footer-bubble" aria-label="Site footer">
+        <video class="footer-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+            <source src="/images/footer-wave.mp4" type="video/mp4">
+        </video>
+        <div class="footer-bg-overlay" aria-hidden="true"></div>
+        <div class="footer-bubble-content">
+            <nav class="footer-nav-links" aria-label="Footer navigation">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                {{#if user}}
+                <a href="/user/novel">Novels</a>
+                <a href="/user/bookmarks">Bookmarks</a>
+                <a href="/logout">Logout</a>
+                {{else}}
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+                {{/if}}
+            </nav>
+            <p class="footer-copy">&copy;2026 Novel Workspace | All Rights Reserved</p>
+        </div>
+    </footer>
 
     <script>
         document.addEventListener('pointerdown', function (event) {

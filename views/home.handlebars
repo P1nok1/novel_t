@@ -5,68 +5,80 @@
         <a class="home-register-button" href="/register">Register</a>
     </div>
     {{/unless}}
-    <aside class="social-corner-card home-social-corner" aria-label="Learn about me">
-        <span class="social-corner-title">Learn About Me</span>
-        <div class="social-corner-links">
-            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok"
-                title="TikTok">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                </svg>
-            </a>
-            <a href="https://discord.com/" target="_blank" rel="noopener noreferrer" aria-label="Discord"
-                title="Discord">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M9 11.5v.5m6-.5v.5" />
-                    <path
-                        d="M7.5 7.5c3-.8 6-.8 9 0l1.8 1.5c1.2 2.8 1.4 5.6.7 8.2-1.8 1.3-3.6 2-5.4 2.2l-1-1.5m-1.2 0-1 1.5c-1.8-.2-3.6-.9-5.4-2.2-.7-2.6-.5-5.4.7-8.2l1.8-1.5Z" />
-                </svg>
-            </a>
-            <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M4 4l16 16" />
-                    <path d="M20 4 4 20" />
-                </svg>
-            </a>
-            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
-                title="Facebook">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2V3Z" />
-                </svg>
-            </a>
-        </div>
-    </aside>
     <section class="index-hero" aria-labelledby="index-title">
-        <div class="home-feature-bubble" role="region" aria-label="Featured banner">
-            <div class="home-bubble-badges">
-                <span class="home-bubble-title">My Idea of this website</span>
-                <span class="home-bubble-sub">STORIES &amp; IMAGINATION &middot; A PLACE WHERE STORIES COME TO LIFE</span>
-                <div class="home-bubble-body">
-                    <p>I created this website with one simple purpose: to share the stories I have always longed to tell.
-                    For a long time, I carried countless ideas, imaginations, and stories in my mind. I wanted to turn
-                    them into something meaningful, something that others could read, experience, and perhaps connect
-                    with. However, I never really knew where to begin or how to bring those thoughts into words.</p>
+        <div class="home-hero-showcase">
+            <div class="hero-left-col">
+                <span class="hero-badge-pill">READ IT. DISCUSS IT. REMEMBER IT.</span>
+                <h2 class="hero-main-heading">Your place to<br>spent your time.<br><em>Unlimited imagination</em></h2>
+                <p class="hero-sub-copy">Novel Workspace is where you discover your next favorite story—explore
+                    chapters, save bookmarks, and connect with readers in every scene.</p>
+                <div class="hero-cta-row">
+                    {{#if user}}
+                    <a class="hero-cta-btn" href="/user/novel">Start reading &rarr;</a>
+                    {{else}}
+                    <a class="hero-cta-btn" href="/register">Get started &mdash; Register</a>
+                    {{/if}}
+                </div>
+            </div>
+            <div class="hero-right-col" aria-label="Interactive highlights">
+                <div class="hero-float-card hero-float-social">
+                    <span class="social-corner-title">Learn About Me</span>
+                    <div class="social-corner-links">
+                        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok"
+                            title="TikTok">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                            </svg>
+                        </a>
+                        <a href="https://discord.com/" target="_blank" rel="noopener noreferrer" aria-label="Discord"
+                            title="Discord">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 11.5v.5m6-.5v.5" />
+                                <path
+                                    d="M7.5 7.5c3-.8 6-.8 9 0l1.8 1.5c1.2 2.8 1.4 5.6.7 8.2-1.8 1.3-3.6 2-5.4 2.2l-1-1.5m-1.2 0-1 1.5c-1.8-.2-3.6-.9-5.4-2.2-.7-2.6-.5-5.4.7-8.2l1.8-1.5Z" />
+                            </svg>
+                        </a>
+                        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4l16 16" />
+                                <path d="M20 4 4 20" />
+                            </svg>
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            aria-label="Facebook" title="Facebook">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2V3Z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
 
-                    <p>Instead of letting those ideas remain unfinished dreams, I decided to take a different path. I began
-                    learning how to build a website, exploring the world of web development and design, and challenging
-                    myself to create a place where my stories could finally have a home.</p>
+                <a class="hero-float-card hero-float-bookmark" href="/user/bookmarks">
+                    <span class="hero-float-kicker">SAVED PROGRESS</span>
+                    <strong>Have account bookmarks?</strong>
+                    <span class="hero-float-link">Click here &rarr;</span>
+                </a>
 
-                    <p>This website is more than just a collection of written pages. It represents my willingness to learn,
-                    my determination to improve, and my courage to share something that once existed only in my
-                    imagination.</p>
+                <div class="hero-float-row">
+                    <div class="hero-float-card hero-float-reader" aria-hidden="true">
+                        <span class="hero-float-kicker">&#128214; READING &middot; CHAPTER 12</span>
+                        <div class="hero-mini-page">
+                            <span></span><span></span><span></span><span class="short"></span>
+                        </div>
+                        <div class="hero-mini-progress">
+                            <div></div><small>p. 48</small>
+                        </div>
+                    </div>
 
-                    <p>I may not be a professional writer, and my stories may not be perfect, but every word is part of a
-                    journey I have chosen to begin.</p>
-
-                    <p>My hope is simple: to create stories that take readers beyond the ordinary, awaken their
-                    imagination, and leave something worth remembering.</p>
-
-                    <p>Welcome to my world of stories. I hope you enjoy reading them as much as I enjoy bringing them to
-                    life.</p>
+                    <div class="hero-float-card hero-float-chat" aria-hidden="true">
+                        <span class="hero-float-kicker">&#128172; CHAT STORY</span>
+                        <div class="hero-chat-bubble left">are you still up?</div>
+                        <div class="hero-chat-bubble right">Lets start reading!</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -96,219 +108,96 @@
                 </div>
             </div>
         </div>
-        <span class="index-eyebrow"><i class="bi bi-boxes me-"></i>Welcome </span>
-        <h1 id="index-title">Welcome To My <span><br>
-                Novel workspace.</span></h1>
-        <p>.Nama "Mahakala" berasal dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"),
-            yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihNama "Mahakala" berasal dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu",
-            "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
+        <div class="home-welcome-bubble" role="region" aria-labelledby="index-title">
+            <div class="welcome-bubble-copy">
+                <h1 id="index-title" class="welcome-bubble-heading">Welcome To Your<br>Novel Workspace</h1>
+                <p class="welcome-bubble-desc">Dive into a vast world of stories, connect with passionate readers, and
+                    share your own imagination. Your next favorite adventure is just a click away.</p>
+                <a class="welcome-bubble-cta" href="{{#if user}}/user/novel{{else}}/login{{/if}}">Start Exploring</a>
+            </div>
+            <div class="welcome-book-stage" aria-hidden="true">
+                <div class="welcome-book-glow"></div>
+                <svg class="welcome-open-book" viewBox="0 0 340 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bookCoverGrad" x1="25" y1="30" x2="310" y2="210" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#0284c7" />
+                            <stop offset="100%" stop-color="#1d4ed8" />
+                        </linearGradient>
+                        <linearGradient id="leftPageGrad" x1="35" y1="45" x2="170" y2="195" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="80%" stop-color="#eef5ff" />
+                            <stop offset="100%" stop-color="#cbdcf7" />
+                        </linearGradient>
+                        <linearGradient id="rightPageGrad" x1="170" y1="50" x2="305" y2="200" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#dbeafe" />
+                            <stop offset="20%" stop-color="#f8fbff" />
+                            <stop offset="100%" stop-color="#ffffff" />
+                        </linearGradient>
+                        <filter id="bookShadow" x="0" y="10" width="340" height="220" filterUnits="userSpaceOnUse">
+                            <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#07213e" flood-opacity="0.32" />
+                        </filter>
+                    </defs>
+                    <g filter="url(#bookShadow)">
+                        <!-- Back blue cover -->
+                        <path d="M22 154 L76 42 Q128 32 172 60 Q222 44 298 66 L264 202 Q208 184 166 198 Q106 174 22 154 Z"
+                            fill="url(#bookCoverGrad)" />
+                        <!-- Stacked page edges -->
+                        <path d="M30 148 L80 44 Q128 36 171 62 L166 191 Q108 168 30 148 Z" fill="#dbeafe" />
+                        <path d="M171 62 Q220 48 292 69 L258 194 Q208 178 166 191 Z" fill="#bfdbfe" />
+                        <!-- Left open page -->
+                        <path d="M38 140 L84 36 Q130 28 171 58 L166 184 Q110 160 38 140 Z" fill="url(#leftPageGrad)" />
+                        <!-- Right open page -->
+                        <path d="M171 58 Q218 42 288 62 L254 186 Q206 170 166 184 Z" fill="url(#rightPageGrad)" />
+                        <!-- Center spine shadow -->
+                        <path d="M171 58 L166 184" stroke="#93b4dc" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+                        <!-- Left page text lines -->
+                        <g stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" opacity="0.9">
+                            <line x1="93" y1="62" x2="146" y2="73" />
+                            <line x1="88" y1="74" x2="144" y2="85" />
+                            <line x1="83" y1="86" x2="141" y2="98" />
+                            <line x1="78" y1="98" x2="137" y2="110" />
+                            <line x1="73" y1="110" x2="132" y2="122" />
+                            <line x1="68" y1="122" x2="122" y2="133" />
+                        </g>
+                        <!-- Right page illustration block + text lines -->
+                        <path d="M188 73 L254 84 L245 122 L180 111 Z" fill="#dbeafe" />
+                        <g stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" opacity="0.9">
+                            <line x1="179" y1="128" x2="241" y2="139" />
+                            <line x1="177" y1="140" x2="236" y2="151" />
+                            <line x1="174" y1="152" x2="225" y2="162" />
+                        </g>
+                    </g>
+                </svg>
 
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
+                <span class="book-genre-pill pill-fantasy">Fantasy</span>
+                <span class="book-genre-pill pill-scifi">Sci-Fi</span>
+                <span class="book-genre-pill pill-romance">Romance</span>
 
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
+                <div class="book-reader-chip chip-left">
+                    <span class="chip-avatar avatar-coral">A</span>
+                    <div class="chip-lines">
+                        <span></span><span class="short"></span>
+                    </div>
+                </div>
+                <div class="book-reader-chip chip-right">
+                    <span class="chip-avatar avatar-teal">M</span>
+                    <div class="chip-lines">
+                        <span></span><span class="short"></span>
+                    </div>
+                </div>
+                <div class="book-reader-chip chip-bottom">
+                    <span class="chip-avatar avatar-gold">R</span>
+                    <div class="chip-lines">
+                        <span></span><span class="short"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan NandiswarNama "Mahakala" berasal
-            dari bahasa Sanskerta, yaitu mahā ("agung", "raya") dan kāla ("waktu", "kematian"), yang
-            memiliki arti "di luar waktu" atau "melampaui kematian".[2] Mahakala digambarkan memiliki empat lengan, tiga
-            mata. Dia dihiasi dengan delapan tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan Nandiswariasi dengan delapan
-            tengkorak, duduk di lima mayat, memegang trisula, drum, pedang dan sabit di
-            tangannya. Dia dihiasi dengan abu dari tanah kremasi dan dikelilingi oleh sejumlah burung pemakan bangkai
-            dan
-            serigala.[3]
-
-            Mahakala biasanya digambarkan berwarna hitam. Hal ini mempunyai makna bahwa semua warna akan diserap oleh
-            warna
-            hitam. Mahakala sendiri memiliki banyak versi atau variasi. Variasi yang paling menonjol dalam manifestasi
-            dan
-            penggambaran Mahakala ada pada jumlah senjata. Mahakala digambarkan mempunyai 6 tangan, 4 tangan atau 2
-            tangan.
-            Menurut Hinduisme, Mahakala mengacu pada bentuk akhir dari Siwa, karena ia adalah penghancur semua elemen
-            yang
-            ada di semesta.[3] Tidak ada apa-apa selain dia, tidak ada unsur, tidak ada dimensi, bahkan tidak waktu.
-            Dalam
-            Hinduisme, Mahakala juga disebut sebagai Paramasiwa atau bentuk utama Siwa. Namun, menurut versi lainnya,
-            Mahakala juga merupakan nama salah satu pelayan utama Siwa, bersama dengan Nandiswara.</p>
+        <div class="home-cta-banner-bubble" role="region" aria-label="Get started">
+            <h2 class="cta-banner-heading">Ready to dive into<br>your next story?</h2>
+            <p class="cta-banner-sub">Join thousands of readers and writers today.</p>
+            <a class="cta-banner-btn" href="{{#if user}}/user/novel{{else}}/register{{/if}}">Get Started &ndash; Free</a>
+        </div>
     </section>
 </div>
