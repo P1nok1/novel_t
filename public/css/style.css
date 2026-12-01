@@ -5467,3 +5467,178 @@ html[data-theme="dark"] .public-home .index-hero .cta-banner-sub {
         padding: 42px 22px;
     }
 }
+
+/* Forgot & Reset Password frosted glass page */
+body:has(.forgot-page)>nav {
+    display: none;
+}
+
+.forgot-page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 32px 20px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.forgot-card {
+    width: min(410px, 100%);
+    min-height: 460px;
+    padding: 36px 34px 44px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(130, 178, 206, .34), rgba(54, 102, 138, .36));
+    border: 1.5px solid rgba(165, 232, 255, .68);
+    box-shadow:
+        0 0 28px rgba(103, 232, 249, .22),
+        0 24px 54px rgba(2, 20, 42, .42),
+        inset 0 1px 0 rgba(255, 255, 255, .42);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    flex-direction: column;
+    color: #f0f9ff;
+}
+
+.forgot-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-bottom: 54px;
+    color: rgba(235, 248, 255, .86);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color .16s ease, transform .16s ease;
+}
+
+.forgot-back-link span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.forgot-back-link:hover {
+    color: #ffffff;
+    transform: translateX(-2px);
+}
+
+.forgot-title {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: clamp(28px, 4vw, 34px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.02em;
+}
+
+.forgot-subtitle {
+    margin: 0 0 32px;
+    color: rgba(226, 242, 255, .86);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.forgot-alert {
+    margin: 0 0 18px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.forgot-alert.is-error {
+    background: rgba(239, 68, 68, .22);
+    border: 1px solid rgba(252, 165, 165, .5);
+    color: #fee2e2;
+}
+
+.forgot-alert.is-success {
+    background: rgba(16, 185, 129, .22);
+    border: 1px solid rgba(110, 231, 183, .52);
+    color: #d1fae5;
+}
+
+.forgot-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.forgot-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: rgba(15, 38, 58, .42);
+    border: 1px solid rgba(186, 224, 248, .34);
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.forgot-input-wrap:focus-within {
+    background: rgba(12, 34, 54, .58);
+    border-color: rgba(46, 242, 232, .8);
+    box-shadow: 0 0 0 3px rgba(34, 243, 232, .18);
+}
+
+.forgot-input-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    color: rgba(203, 226, 245, .75);
+}
+
+.forgot-input-wrap input {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+}
+
+.forgot-input-wrap input::placeholder {
+    color: rgba(203, 226, 245, .64);
+}
+
+.forgot-submit-btn {
+    width: 100%;
+    height: 50px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #27f5ef, #08e0de);
+    color: #05263a;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(34, 243, 232, .45), 0 10px 22px rgba(2, 20, 42, .28);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.forgot-submit-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+    box-shadow: 0 0 34px rgba(39, 245, 239, .68), 0 12px 26px rgba(2, 20, 42, .32);
+}
+
+.forgot-submit-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    margin-top: 8px;
+}
+
+html[data-theme="dark"] .forgot-card {
+    background: linear-gradient(155deg, rgba(16, 52, 78, .55), rgba(8, 30, 48, .66));
+    border-color: rgba(125, 226, 255, .52);
+}

@@ -3,7 +3,9 @@ import { engine } from 'express-handlebars'
 import session from "express-session"
 import path from 'path'
 import pool from './db.js'
+import { sendPasswordResetEmail } from './mailer.js'
 import bcrypt from 'bcryptjs'
+import crypto from 'crypto'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 
@@ -323,6 +325,157 @@ app.get("/logout", (req, res) => {
     });
 });
 
+
+// 2b. Forgot & Reset Password routes
+async function ensurePasswordResetTable() {
+    await pool.execute(`
+        CREATE TABLE IF NOT EXISTS password_resets (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            token_hash VARCHAR(64) NOT NULL,
+            expires_at DATETIME NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_password_resets_token (token_hash),
+            INDEX idx_password_resets_user (user_id)
+        )
+    `);
+}
+
+app.get("/forgot-password", (req, res) => {
+    if (req.session?.user) {
+        return res.redirect(req.session.user.role === "admin" ? "/admin" : "/home");
+    }
+    res.render("forgot-password", { title: "Forgot Password" });
+});
+
+app.post("/forgot-password", authRateLimit, async (req, res, next) => {
+    try {
+        const email = String(req.body.email || "").trim().toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).render("forgot-password", {
+                title: "Forgot Password",
+                email,
+                error: "Please enter a valid email address."
+            });
+        }
+
+        await ensurePasswordResetTable();
+        const [[user]] = await pool.query(
+            "SELECT id, email FROM users WHERE LOWER(email) = ? LIMIT 1",
+            [email]
+        );
+
+        if (user) {
+            const rawToken = crypto.randomBytes(32).toString("hex");
+            const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+            const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+            await pool.execute("DELETE FROM password_resets WHERE user_id = ? OR expires_at < NOW()", [user.id]);
+            await pool.execute(
+                "INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)",
+                [user.id, tokenHash, expiresAt]
+            );
+
+            const resetUrl = `${req.protocol}://${req.get("host")}/reset-password/${rawToken}`;
+            await sendPasswordResetEmail({ to: user.email, resetUrl });
+        }
+
+        return res.render("forgot-password", {
+            title: "Forgot Password",
+            success: "If an account matches that email, a password reset link has been sent."
+        });
+    } catch (err) {
+        next(err);
+    }
+});
+
+app.get("/reset-password/:token", async (req, res, next) => {
+    try {
+        const token = String(req.params.token || "").trim();
+        if (!/^[a-f0-9]{64}$/i.test(token)) {
+            return res.status(400).render("reset-password", {
+                title: "Reset Password",
+                invalidToken: true,
+                error: "This reset link is invalid or has expired."
+            });
+        }
+
+        await ensurePasswordResetTable();
+        const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+        const [[record]] = await pool.query(
+            "SELECT id FROM password_resets WHERE token_hash = ? AND expires_at > NOW() LIMIT 1",
+            [tokenHash]
+        );
+
+        if (!record) {
+            return res.status(400).render("reset-password", {
+                title: "Reset Password",
+                invalidToken: true,
+                error: "This reset link is invalid or has expired."
+            });
+        }
+
+        res.render("reset-password", { title: "Reset Password", token });
+    } catch (err) {
+        next(err);
+    }
+});
+
+app.post("/reset-password/:token", authRateLimit, async (req, res, next) => {
+    try {
+        const token = String(req.params.token || "").trim();
+        const password = String(req.body.password || "");
+        const confirmPassword = String(req.body.confirmPassword || "");
+
+        if (!/^[a-f0-9]{64}$/i.test(token)) {
+            return res.status(400).render("reset-password", {
+                title: "Reset Password",
+                invalidToken: true,
+                error: "This reset link is invalid or has expired."
+            });
+        }
+        if (password.length < 6 || password.length > 128) {
+            return res.status(400).render("reset-password", {
+                title: "Reset Password",
+                token,
+                error: "Password must be at least 6 characters."
+            });
+        }
+        if (password !== confirmPassword) {
+            return res.status(400).render("reset-password", {
+                title: "Reset Password",
+                token,
+                error: "Passwords do not match."
+            });
+        }
+
+        await ensurePasswordResetTable();
+        const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+        const [[record]] = await pool.query(
+            "SELECT id, user_id FROM password_resets WHERE token_hash = ? AND expires_at > NOW() LIMIT 1",
+            [tokenHash]
+        );
+
+        if (!record) {
+            return res.status(400).render("reset-password", {
+                title: "Reset Password",
+                invalidToken: true,
+                error: "This reset link is invalid or has expired."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await pool.execute("UPDATE users SET password = ? WHERE id = ?", [hashedPassword, record.user_id]);
+        await pool.execute("DELETE FROM password_resets WHERE user_id = ?", [record.user_id]);
+
+        res.render("reset-password", {
+            title: "Reset Password",
+            success: "Your password has been updated. You can now log in."
+        });
+    } catch (err) {
+        next(err);
+    }
+});
 
 // 3. Register route
 app.get("/register", (req, res) => {
