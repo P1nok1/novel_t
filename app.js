@@ -831,6 +831,7 @@ app.get("/admin/novel/manage", checkRole('admin'), async (req, res) => {
 app.post("/admin/novel/manage", checkRole("admin"), async (req, res) => {
     try {
         const title = String(req.body.title || "").trim();
+        const category = String(req.body.category || "").trim().slice(0, 100) || "General";
         const chapter = Math.max(1, Number.parseInt(req.body.chapter, 10) || 1);
         const chapterTitle = String(req.body.chapter_title || "").trim();
         const synopsis = String(req.body.synopsis || "").trim();
@@ -838,8 +839,8 @@ app.post("/admin/novel/manage", checkRole("admin"), async (req, res) => {
         const status = req.body.status === "published" ? "published" : "draft";
         if (!title || !content) return res.status(400).send("Judul dan isi novel wajib diisi");
         const [result] = await pool.execute(
-            "INSERT INTO novels (user_id, chapter, chapter_title, title, synopsis, content, image_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [req.session.user.id, chapter, chapterTitle || null, title, synopsis || null, content, sanitizeImageUrl(req.body.image_url), status]
+            "INSERT INTO novels (user_id, chapter, chapter_title, title, category, synopsis, content, image_url, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [req.session.user.id, chapter, chapterTitle || null, title, category, synopsis || null, content, sanitizeImageUrl(req.body.image_url), status]
         );
         res.redirect(`/admin/novel/${result.insertId}/edit`);
     } catch (err) {
@@ -852,10 +853,10 @@ app.get("/admin/novel/:id/edit", checkRole("admin"), async (req, res) => {
     try {
         const novelId = Number(req.params.id);
         if (!Number.isSafeInteger(novelId) || novelId <= 0) return res.status(400).send("ID novel tidak valid");
-        const [[editingNovel]] = await pool.execute("SELECT id, chapter, chapter_title, title, synopsis, content, image_url, status FROM novels WHERE id = ?", [novelId]);
+        const [[editingNovel]] = await pool.execute("SELECT id, chapter, chapter_title, title, category, synopsis, content, image_url, status FROM novels WHERE id = ?", [novelId]);
         if (!editingNovel) return res.status(404).send("Novel tidak ditemukan");
         const [storyChapters] = await pool.execute("SELECT id, chapter, chapter_title, status FROM novels WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) ORDER BY chapter ASC, id ASC", [editingNovel.title]);
-        const [novels] = await pool.execute("SELECT id, chapter, chapter_title, title, synopsis, status, created_at, (SELECT username FROM users WHERE users.id = novels.user_id) AS author_name FROM novels ORDER BY created_at DESC");
+        const [novels] = await pool.execute("SELECT id, chapter, chapter_title, title, category, synopsis, status, created_at, (SELECT username FROM users WHERE users.id = novels.user_id) AS author_name FROM novels ORDER BY created_at DESC");
         res.render("admin/manage-novel", { title: "Edit Novel", role: "admin", nav: "admin-nav", isNovelPage: true, novels, sidebarNovels: novels.slice(0, 5), editingNovel, storyChapters, baseNovelId: editingNovel.id });
     } catch (err) {
         console.error("Load novel editor error:", err);
@@ -867,11 +868,11 @@ app.get("/admin/novel/:id/add-chapter", checkRole("admin"), async (req, res) => 
     try {
         const novelId = Number(req.params.id);
         if (!Number.isSafeInteger(novelId) || novelId <= 0) return res.status(400).send("ID novel tidak valid");
-        const [[baseNovel]] = await pool.execute("SELECT id, chapter, chapter_title, title, synopsis, image_url FROM novels WHERE id = ?", [novelId]);
+        const [[baseNovel]] = await pool.execute("SELECT id, chapter, chapter_title, title, category, synopsis, image_url FROM novels WHERE id = ?", [novelId]);
         if (!baseNovel) return res.status(404).send("Novel tidak ditemukan");
         const [storyChapters] = await pool.execute("SELECT id, chapter, chapter_title, status FROM novels WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) ORDER BY chapter ASC, id ASC", [baseNovel.title]);
         const nextChapter = storyChapters.reduce((max, item) => Math.max(max, Number(item.chapter || 1)), 0) + 1;
-        const [novels] = await pool.execute("SELECT id, chapter, chapter_title, title, synopsis, status, created_at, (SELECT username FROM users WHERE users.id = novels.user_id) AS author_name FROM novels ORDER BY created_at DESC");
+        const [novels] = await pool.execute("SELECT id, chapter, chapter_title, title, category, synopsis, status, created_at, (SELECT username FROM users WHERE users.id = novels.user_id) AS author_name FROM novels ORDER BY created_at DESC");
         res.render("admin/manage-novel", {
             title: `Add Chapter - ${baseNovel.title}`,
             role: "admin",
@@ -884,6 +885,7 @@ app.get("/admin/novel/:id/add-chapter", checkRole("admin"), async (req, res) => 
             addingChapterTo: {
                 id: baseNovel.id,
                 title: baseNovel.title,
+                category: baseNovel.category || "",
                 synopsis: baseNovel.synopsis,
                 image_url: baseNovel.image_url,
                 chapter: nextChapter,
@@ -900,6 +902,7 @@ app.post("/admin/novel/:id/edit", checkRole("admin"), async (req, res) => {
     try {
         const novelId = Number(req.params.id);
         const title = String(req.body.title || "").trim();
+        const category = String(req.body.category || "").trim().slice(0, 100) || "General";
         const chapter = Math.max(1, Number.parseInt(req.body.chapter, 10) || 1);
         const chapterTitle = String(req.body.chapter_title || "").trim();
         const synopsis = String(req.body.synopsis || "").trim();
@@ -907,7 +910,7 @@ app.post("/admin/novel/:id/edit", checkRole("admin"), async (req, res) => {
         const imageUrl = sanitizeImageUrl(req.body.image_url);
         const status = req.body.status === "published" ? "published" : "draft";
         if (!Number.isSafeInteger(novelId) || novelId <= 0 || !title || !content) return res.status(400).send("Judul dan isi novel wajib diisi");
-        await pool.execute("UPDATE novels SET chapter = ?, chapter_title = ?, title = ?, synopsis = ?, content = ?, image_url = ?, status = ? WHERE id = ?", [chapter, chapterTitle || null, title, synopsis || null, content, imageUrl, status, novelId]);
+        await pool.execute("UPDATE novels SET chapter = ?, chapter_title = ?, title = ?, category = ?, synopsis = ?, content = ?, image_url = ?, status = ? WHERE id = ?", [chapter, chapterTitle || null, title, category, synopsis || null, content, imageUrl, status, novelId]);
         res.redirect(`/admin/novel/${novelId}/edit`);
     } catch (err) {
         console.error("Update novel error:", err);
@@ -1025,6 +1028,7 @@ function groupNovelsIntoStories(rows) {
                 storyId: row.story_id || row.id,
                 storyTitle: row.title,
                 title: row.title,
+                category: String(row.category || "").trim() || "General",
                 synopsis: row.synopsis || "",
                 image_url: row.image_url || null,
                 author_name: row.author_name || "Novel Workspace",
@@ -1037,6 +1041,7 @@ function groupNovelsIntoStories(rows) {
         const story = storyMap.get(key);
         if (!story.image_url && row.image_url) story.image_url = row.image_url;
         if (!story.synopsis && row.synopsis) story.synopsis = row.synopsis;
+        if (story.category === "General" && String(row.category || "").trim()) story.category = String(row.category).trim();
         if (row.is_bookmarked) story.is_bookmarked = true;
         story.likeCount += Number(row.like_count || 0);
         if (new Date(row.created_at) > new Date(story.created_at)) story.created_at = row.created_at;
@@ -1064,6 +1069,7 @@ function groupNovelsIntoStories(rows) {
             storyId: story.storyId,
             storyTitle: story.storyTitle,
             title: story.title,
+            category: story.category,
             synopsis: story.synopsis,
             image_url: story.image_url,
             author_name: story.author_name,
@@ -1080,7 +1086,7 @@ app.get("/user", checkRole(["user", "admin"]), (req, res) => res.redirect("/user
 app.get("/user/novel", checkRole(["user", "admin"]), async (req, res) => {
     try {
         const [rows] = await pool.execute(`
-            SELECT n.id, n.chapter, n.title, n.synopsis, n.image_url, n.created_at, u.username AS author_name,
+            SELECT n.id, n.chapter, n.title, n.category, n.synopsis, n.image_url, n.created_at, u.username AS author_name,
                    EXISTS(SELECT 1 FROM bookmarks b WHERE b.novel_id = n.id AND b.user_id = ?) AS is_bookmarked,
                    (SELECT COUNT(*) FROM novel_likes nl WHERE nl.novel_id = n.id) AS like_count
             FROM novels n
@@ -1093,6 +1099,50 @@ app.get("/user/novel", checkRole(["user", "admin"]), async (req, res) => {
     } catch (err) {
         console.error("Load published novels error:", err);
         res.status(500).send("Gagal memuat novel");
+    }
+});
+
+app.get("/user/novel/:id/detail", checkRole(["user", "admin"]), async (req, res) => {
+    try {
+        const novelId = Number(req.params.id);
+        if (!Number.isSafeInteger(novelId) || novelId <= 0) return res.status(400).send("Invalid novel ID.");
+        const [[requestedNovel]] = await pool.execute(`
+            SELECT n.id, n.chapter, n.chapter_title, n.title, n.category, n.synopsis, n.image_url, n.created_at, u.username AS author_name
+            FROM novels n
+            LEFT JOIN users u ON u.id = n.user_id
+            WHERE n.id = ? AND n.status = 'published'
+        `, [novelId]);
+        if (!requestedNovel) return res.status(404).send("Novel tidak ditemukan");
+
+        const [storyRows] = await pool.execute(`
+            SELECT n.id, n.chapter, n.chapter_title, n.title, n.category, n.synopsis, n.image_url, n.created_at, u.username AS author_name,
+                   EXISTS(SELECT 1 FROM bookmarks b WHERE b.novel_id = n.id AND b.user_id = ?) AS is_bookmarked,
+                   EXISTS(SELECT 1 FROM novel_likes nl WHERE nl.novel_id = n.id AND nl.user_id = ?) AS is_liked,
+                   (SELECT COUNT(*) FROM novel_likes nl WHERE nl.novel_id = n.id) AS like_count
+            FROM novels n
+            LEFT JOIN users u ON u.id = n.user_id
+            WHERE n.status = 'published' AND LOWER(TRIM(n.title)) = LOWER(TRIM(?))
+            ORDER BY n.chapter ASC, n.id ASC
+        `, [req.session.user.id, req.session.user.id, requestedNovel.title]);
+
+        const [story] = groupNovelsIntoStories(storyRows.length ? storyRows : [requestedNovel]);
+        const firstChapter = story.pages[0] || null;
+        const latestChapter = story.pages[story.pages.length - 1] || null;
+
+        res.render("users/novel-detail", {
+            title: `${story.title} — Overview`,
+            role: "user",
+            nav: "user-nav",
+            novel: story,
+            pages: story.pages,
+            pageCount: story.pageCount,
+            firstChapter,
+            latestChapter,
+            isBookmarked: story.is_bookmarked
+        });
+    } catch (err) {
+        console.error("Load novel detail error:", err);
+        res.status(500).send("Gagal memuat detail novel");
     }
 });
 app.get("/user/novel/:id", checkRole(["user", "admin"]), async (req, res) => {
@@ -1476,6 +1526,10 @@ async function ensureNovelAndCommentColumns() {
         const [novelCols] = await pool.query("SHOW COLUMNS FROM novels LIKE 'chapter_title'");
         if (!novelCols.length) {
             await pool.query("ALTER TABLE novels ADD COLUMN chapter_title VARCHAR(255) NULL AFTER chapter");
+        }
+        const [categoryCols] = await pool.query("SHOW COLUMNS FROM novels LIKE 'category'");
+        if (!categoryCols.length) {
+            await pool.query("ALTER TABLE novels ADD COLUMN category VARCHAR(100) NULL DEFAULT 'General' AFTER title");
         }
         const [parentCols] = await pool.query("SHOW COLUMNS FROM comments LIKE 'parent_id'");
         if (!parentCols.length) {

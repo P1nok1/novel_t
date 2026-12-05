@@ -1,7 +1,9 @@
 <main class="reader-content">
+    <a class="novel-detail-back" href="/user/novel/{{novel.id}}/detail">&larr; Back to Novel Overview &amp; Chapters</a>
     <article class="reader-chapter" id="story-reader" data-total-pages="{{pageCount}}"
         data-initial-page="{{initialPage}}">
         <div class="reader-story-header">
+            {{!-- <h1>Kata dia ini bagian app js yang hanya Tuhan yang tau</h1> --}}
             <div class="reader-story-cover">
                 {{#if novel.image_url}}
                 <img src="{{novel.image_url}}" alt="Cover of {{novel.title}}">

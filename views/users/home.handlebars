@@ -45,20 +45,20 @@
         <button type="button" class="carousel-nav-btn prev" id="carousel-prev" aria-label="Previous novel">&lsaquo;</button>
         <div class="carousel-stage">
             <section class="reader-novel-grid carousel-ring" id="carousel-ring">{{#each novels}}<article class="reader-novel-card is-clickable carousel-card"
-                    data-href="/user/novel/{{this.id}}" data-index="{{@index}}">{{#if this.image_url}}<div class="reader-cover-wrap"><img
+                    data-href="/user/novel/{{this.id}}/detail" data-index="{{@index}}">{{#if this.image_url}}<div class="reader-cover-wrap"><img
                             src="{{this.image_url}}" alt="Cover of {{this.title}}"><span
-                            class="reader-page-pill">{{this.pageCount}} pages</span></div>{{else}}<div
+                            class="reader-page-pill">{{this.pageCount}} chapters</span></div>{{else}}<div
                         class="reader-cover-placeholder"><span class="cover-spark">&#10022;</span><small
-                            class="cover-brand">START READING</small><strong
+                            class="cover-brand">{{this.category}}</small><strong
                             class="cover-story-title">{{this.title}}</strong><span class="cover-story-sub">{{this.author_name}}
-                            &middot; {{this.pageCount}} pages</span></div>{{/if}}<div class="reader-novel-info">
+                            &middot; {{this.pageCount}} chapters</span></div>{{/if}}<div class="reader-novel-info">
                         <div class="reader-meta-row"><span class="reader-date">{{formatIndonesiaTime this.created_at}}</span><span
-                                class="reader-chapter-count">{{this.pageCount}} pages &middot; &hearts; {{this.likeCount}}</span></div>
+                                class="reader-chapter-count">{{this.pageCount}} chapters &middot; &hearts; {{this.likeCount}}</span></div>
                         <h2>{{this.title}}</h2>
                         {{#if this.synopsis}}
                         <div class="card-synopsis-scroll" tabindex="0" aria-label="Story synopsis">{{this.synopsis}}</div>
                         {{/if}}
-                        <div class="reader-card-actions"><a class="reader-read-link" href="/user/novel/{{this.id}}">Read
+                        <div class="reader-card-actions"><a class="reader-read-link" href="/user/novel/{{this.id}}/detail">View Novel
                                 <span>&#10022;</span></a>
                             <form method="post" action="/user/novel/{{this.id}}/bookmark"><button class="bookmark-button"
                                     aria-label="Save bookmark" title="Save or remove bookmark">{{#if

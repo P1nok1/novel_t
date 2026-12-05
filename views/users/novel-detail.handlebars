@@ -1,0 +1,109 @@
+<main class="reader-content">
+    <div class="novel-detail-shell">
+        <a class="novel-detail-back" href="/user/novel">&larr; Back to Book Shelf</a>
+
+        <section class="novel-detail-hero">
+            <div class="novel-detail-cover">
+                {{#if novel.image_url}}
+                <img src="{{novel.image_url}}" alt="Cover of {{novel.title}}">
+                {{else}}
+                <div class="reader-cover-placeholder">
+                    <span class="cover-spark">&#10022;</span>
+                    <small class="cover-brand">{{novel.category}}</small>
+                    <strong class="cover-story-title">{{novel.title}}</strong>
+                    <span class="cover-story-sub">{{novel.author_name}} &middot; {{pageCount}} Chapters</span>
+                </div>
+                {{/if}}
+            </div>
+
+            <div class="novel-detail-info">
+                <div class="novel-detail-badges">
+                    <span class="novel-category-badge">{{novel.category}}</span>
+                    <span class="novel-stat-pill">{{pageCount}} {{#if (eq pageCount 1)}}Chapter{{else}}Chapters{{/if}}</span>
+                    <span class="novel-stat-pill">&hearts; {{novel.likeCount}} Likes</span>
+                </div>
+
+                <h1 class="novel-detail-title">{{novel.title}}</h1>
+
+                <div class="novel-detail-meta">
+                    <div class="novel-meta-item">
+                        <span class="novel-meta-label">Author</span>
+                        <strong>{{novel.author_name}}</strong>
+                    </div>
+                    <div class="novel-meta-item">
+                        <span class="novel-meta-label">Category</span>
+                        <strong>{{novel.category}}</strong>
+                    </div>
+                    <div class="novel-meta-item">
+                        <span class="novel-meta-label">Total Chapters</span>
+                        <strong>{{pageCount}}</strong>
+                    </div>
+                    <div class="novel-meta-item">
+                        <span class="novel-meta-label">Last Updated</span>
+                        <strong>{{formatIndonesiaTime novel.created_at}}</strong>
+                    </div>
+                </div>
+
+                <div class="novel-detail-synopsis">
+                    <h2>Synopsis</h2>
+                    {{#if novel.synopsis}}
+                    <p>{{novel.synopsis}}</p>
+                    {{else}}
+                    <p class="novel-synopsis-empty">No synopsis has been added for this story yet.</p>
+                    {{/if}}
+                </div>
+
+                <div class="novel-detail-actions">
+                    {{#if firstChapter}}
+                    <a class="novel-start-btn" href="/user/novel/{{firstChapter.id}}?page=1">
+                        Start Reading (Chapter {{firstChapter.chapter}}) &rarr;
+                    </a>
+                    {{/if}}
+                    {{#if latestChapter}}
+                    {{#unless (eq latestChapter.id firstChapter.id)}}
+                    <a class="novel-latest-btn" href="/user/novel/{{latestChapter.id}}">
+                        Latest: Chapter {{latestChapter.chapter}}
+                    </a>
+                    {{/unless}}
+                    {{/if}}
+                    <form method="post" action="/user/novel/{{novel.id}}/bookmark">
+                        <button class="bookmark-inline" type="submit">
+                            {{#if isBookmarked}}&hearts; Saved in Bookmarks{{else}}&#9825; Add to Bookmarks{{/if}}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="novel-toc-section" aria-labelledby="toc-heading">
+            <header class="novel-toc-header">
+                <div>
+                    <span class="admin-eyebrow">TABLE OF CONTENTS</span>
+                    <h2 id="toc-heading">Available Chapters</h2>
+                </div>
+                <span class="novel-toc-count">{{pageCount}} {{#if (eq pageCount 1)}}chapter{{else}}chapters{{/if}} available</span>
+            </header>
+
+            {{#if pages.length}}
+            <ol class="novel-toc-list">
+                {{#each pages}}
+                <li>
+                    <a class="novel-toc-item" href="/user/novel/{{this.id}}">
+                        <div class="novel-toc-left">
+                            <span class="novel-toc-num">Ch. {{this.chapter}}</span>
+                            <div class="novel-toc-text">
+                                <strong>Chapter {{this.chapter}}{{#if this.chapterTitle}} &mdash; {{this.chapterTitle}}{{/if}}</strong>
+                                <small>Published {{formatIndonesiaTime this.created_at}} &middot; &hearts; {{this.likeCount}} likes</small>
+                            </div>
+                        </div>
+                        <span class="novel-toc-go">Read &rarr;</span>
+                    </a>
+                </li>
+                {{/each}}
+            </ol>
+            {{else}}
+            <p class="empty-state">No chapters are available yet.</p>
+            {{/if}}
+        </section>
+    </div>
+</main>

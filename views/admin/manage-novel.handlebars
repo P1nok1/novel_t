@@ -40,6 +40,21 @@
             <label>Novel title<input name="title" maxlength="255" placeholder="Story title"
                     value="{{#if editingNovel}}{{editingNovel.title}}{{else if addingChapterTo}}{{addingChapterTo.title}}{{/if}}"
                     required></label>
+            <label>Category <span class="optional">(e.g. Fantasy, Romance, Sci-Fi, Mystery)</span><input
+                    name="category" list="novel-category-options" maxlength="100" placeholder="General"
+                    value="{{#if editingNovel}}{{editingNovel.category}}{{else if addingChapterTo}}{{addingChapterTo.category}}{{/if}}">
+                <datalist id="novel-category-options">
+                    <option value="Fantasy"></option>
+                    <option value="Sci-Fi"></option>
+                    <option value="Romance"></option>
+                    <option value="Mystery"></option>
+                    <option value="Action"></option>
+                    <option value="Adventure"></option>
+                    <option value="Drama"></option>
+                    <option value="Horror"></option>
+                    <option value="Slice of Life"></option>
+                </datalist>
+            </label>
             <label>Chapter number <span class="optional">(use the same novel title &amp; sequential numbers to group
                     chapters into one story)</span><input type="number" name="chapter" min="1"
                     value="{{#if editingNovel}}{{editingNovel.chapter}}{{else if addingChapterTo}}{{addingChapterTo.chapter}}{{else}}1{{/if}}"
